@@ -1181,6 +1181,12 @@ public final class BookScript {
             return s.substring(i);
         }
 
+        /** A picture w px wide that does not fit in what is left of the line goes to the next one, like a word. */
+        void room(int w, Map<String, String> a) {
+            if (segDepth > 0 || inCell || a.containsKey("float") || lineEmpty() || abs() + w <= edge()) return;
+            softBreak();
+        }
+
         /** Wrapped text continues on the next row; a pending [br] stays for the end of the source line. */
         void softBreak() {
             int keep = br;
@@ -1195,6 +1201,8 @@ public final class BookScript {
         }
 
         void leaf(Node n, Map<String, String> a) {
+            if (n.name.equals("skin") && !BookComponents.skinRows(n.value).isEmpty()) room(BookComponents.skinWidth(n.value) - 1, a);
+            else if (n.name.equals("model") && !BookComponents.model(n.value).frames().isEmpty()) room(BookComponents.model(n.value).width() - 1, a);
             int mark = cur.mark();
             switch (n.name) {
                 case "sp" -> cur.sp(px(n.value, 0));
@@ -1272,6 +1280,7 @@ public final class BookScript {
                     Optional<Component> sp = BookComponents.atlasSprite(a.getOrDefault("atlas", "minecraft:items"),
                             n.value == null ? a.getOrDefault("id", "") : n.value);
                     sp.ifPresent(c -> {
+                        room(px(a.get("w"), 9) - 1, a);
                         HoverEvent<?> h = hover(a);
                         cur.raw(h != null ? c.hoverEvent(h) : c, px(a.get("w"), 9));
                     });
@@ -1357,6 +1366,8 @@ public final class BookScript {
                             + "your own pictures, from 8 to 160; mobs and models have a fixed size)");
                 } else name = sized;
             }
+            if (ImageGlyphManager.known(name)) room(bc.glyphs().advance(name) - 1, a);
+            else if (BookComponents.hasPic(name)) room(BookComponents.picWidth(name) - 1, a);
             int mark = cur.mark();
             TextColor tint = col(a.getOrDefault("tint", a.get("color")), NamedTextColor.WHITE);
             Component hover = hoverComp(a);
@@ -1405,6 +1416,7 @@ public final class BookScript {
                 return;
             }
             Framed f = Framed.of(n, issues, v -> col(v, NamedTextColor.WHITE));
+            room(BookComponents.FRAME_SIZES[f.k()], a);
             int mark = cur.mark(), zx = abs(), size = BookComponents.FRAME_SIZES[f.k()], lines = (size + 8) / 9;
             Component hover = hoverComp(a);
             ClickEvent click = click(a);

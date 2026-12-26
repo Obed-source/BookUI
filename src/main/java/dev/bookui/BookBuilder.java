@@ -2,7 +2,6 @@ package dev.bookui;
 
 import net.kyori.adventure.inventory.Book;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -18,7 +17,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -372,12 +370,10 @@ public final class BookBuilder {
         Book text = reader == null ? b.book.book() : written(reader, b);
         // the title of an item is at most 32 letters; the whole one is its name
         String title = b.script.title;
-        if (title.length() > 32) meta.displayName(Component.text(title).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
-        meta.title(Component.text(title.length() > 32 ? title.substring(0, 32) : title));
-        meta.author(Component.text(b.script.author));
-        meta.addPages(text.pages().toArray(Component[]::new));
-        if (!set.itemLore.isEmpty()) meta.lore(set.itemLore.stream().map(l -> net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(l)
-                .decorationIfAbsent(net.kyori.adventure.text.format.TextDecoration.ITALIC, net.kyori.adventure.text.format.TextDecoration.State.FALSE)).toList());
+        plugin.platform().fill(meta, title.length() > 32 ? Component.text(title).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false) : null,
+                title.length() > 32 ? title.substring(0, 32) : title, b.script.author, text.pages(),
+                set.itemLore.stream().map(l -> net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(l)
+                        .decorationIfAbsent(net.kyori.adventure.text.format.TextDecoration.ITALIC, net.kyori.adventure.text.format.TextDecoration.State.FALSE)).toList());
         if (!set.itemGlow) meta.setEnchantmentGlintOverride(false);
         meta.getPersistentDataContainer().set(bookKey, PersistentDataType.BYTE, (byte) 1);
         meta.getPersistentDataContainer().set(bookIdKey, PersistentDataType.STRING, b.id);
@@ -418,12 +414,12 @@ public final class BookBuilder {
         Loaded b = books.get(id);
         if (page < 0) page = plugin.settings().rememberPage ? left.getOrDefault(player.getUniqueId(), Map.of()).getOrDefault(id, 0) : 0;
         var event = new dev.bookui.api.BookOpenEvent(player, id, page + 1);
-        if (!event.callEvent()) return false;
+        if (!fire(event)) return false;
         current.put(player.getUniqueId(), id);
         asked.put(player.getUniqueId(), wanted);
         if (inDialog(player)) {
             dialogView.show(player, b.pages, event.getPage() - 1);
-        } else player.openBook(written(player, b));
+        } else openBook(player, b, written(player, b).pages());
         return true;
     }
 
@@ -437,7 +433,7 @@ public final class BookBuilder {
         if (def == null) return !id.equals(wanted) && books.get(wanted).script.page(page, dialog) != null && open(player, wanted, id, 0);
         int idx = (dialog ? b.dialog : b.book).defs().indexOf(def);
         if (idx >= 0 && dialog) return open(player, wanted, id, idx);
-        if (!new dev.bookui.api.BookOpenEvent(player, id, idx + 1).callEvent()) return false;
+        if (!fire(new dev.bookui.api.BookOpenEvent(player, id, idx + 1))) return false;
         current.put(player.getUniqueId(), id);
         asked.put(player.getUniqueId(), wanted);
         if (dialog) dialogView.forget(player);
@@ -460,11 +456,11 @@ public final class BookBuilder {
     /** The Dialog view tells: the player turned to another spread / closed the book. */
     public void turned(Player player, String id, int page) {
         if (plugin.settings().rememberPage) left.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(id, page);
-        new dev.bookui.api.BookPageEvent(player, id, page + 1).callEvent();
+        fire(new dev.bookui.api.BookPageEvent(player, id, page + 1));
     }
 
     public void closed(Player player, String id) {
-        new dev.bookui.api.BookCloseEvent(player, id).callEvent();
+        fire(new dev.bookui.api.BookCloseEvent(player, id));
     }
 
     /** The normal book. Pages with the player's own data are drawn now, the rest are already made. */
@@ -484,7 +480,20 @@ public final class BookBuilder {
 
     /** The double page exists on this server and the player's game has it (1.21.6, protocol 771). */
     public boolean canDialog(Player player) {
-        return dialogView != null && (player.getProtocolVersion() < 0 || player.getProtocolVersion() >= 771);
+        return dialogView != null && reads(plugin.platform().protocol(player));
+    }
+
+    private static boolean reads(int protocol) {
+        return protocol < 0 || protocol >= 771;
+    }
+
+    private static boolean fire(org.bukkit.event.Event event) {
+        org.bukkit.Bukkit.getPluginManager().callEvent(event);
+        return !(event instanceof org.bukkit.event.Cancellable c) || !c.isCancelled();
+    }
+
+    private void openBook(Player player, Loaded b, List<Component> pages) {
+        plugin.platform().openBook(player, b.script.title, b.script.author, pages);
     }
 
     private boolean inDialog(Player player) {
@@ -532,7 +541,7 @@ public final class BookBuilder {
         Edition ed = dialog ? b.dialog : b.book;
         BookComponents.Page page = draw(player, b, ed, filled(player, b, def), ed.defs().indexOf(def) + 1);
         if (dialog) dialogView.show(player, b.id, page.sheet());
-        else player.openBook(Book.book(Component.text(b.script.title), Component.text(b.script.author), List.of(page.build())));
+        else openBook(player, b, List.of(page.build()));
         return true;
     }
 
@@ -590,7 +599,7 @@ public final class BookBuilder {
             default -> {
                 Action a = actions.get(name);
                 if (a == null) {
-                    p.sendActionBar(plugin.lang().text(p, "error.unknown-action", "action", spec));
+                    plugin.platform().actionBar(p, plugin.lang().text(p, "error.unknown-action", "action", spec));
                     return;
                 }
                 try {
@@ -631,17 +640,14 @@ public final class BookBuilder {
     }
 
     /**
-     * Adventure click callback. Paper 1.21.6+ sends it as a "custom" click (no command, no confirmation screen);
-     * older Paper uses a "/paper callback <uuid>" command. Callbacks live in server memory only: after a restart,
-     * books that were already handed out point to callbacks that no longer exist.
+     * Callbacks live in server memory only: after a restart, books that were already handed out point to callbacks that no
+     * longer exist.
      */
     private ClickEvent callback(String id, Consumer<Player> action) {
         return callbacks.computeIfAbsent(id, k -> {
-            ClickEvent ev = ClickEvent.callback(audience -> {
-                if (audience instanceof Player p) plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    if (plugin.ready()) action.accept(p);
-                });
-            }, ClickCallback.Options.builder().uses(ClickCallback.UNLIMITED_USES).lifetime(Duration.ofDays(365)).build());
+            ClickEvent ev = plugin.platform().callback(p -> {
+                if (plugin.ready()) action.accept(p);
+            });
             callbackActions.put(ev, action);
             return ev;
         });

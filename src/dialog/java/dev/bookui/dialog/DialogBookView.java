@@ -5,18 +5,12 @@ import dev.bookui.BookComponents;
 import dev.bookui.BookComponents.Sheet;
 import dev.bookui.BookUIPlugin;
 import dev.bookui.BookView;
+import dev.bookui.Dialogs;
 import dev.bookui.Film;
 import dev.bookui.Settings;
-import io.papermc.paper.dialog.Dialog;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.DialogBase;
-import io.papermc.paper.registry.data.dialog.action.DialogAction;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
-import io.papermc.paper.registry.data.dialog.input.DialogInput;
-import io.papermc.paper.registry.data.dialog.type.DialogType;
+import dev.bookui.Tasks;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
@@ -28,7 +22,6 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -87,8 +80,6 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
     private static final char TILE0 = '\uE300', ARROW_FWD = '\uE310', ARROW_BACK = '\uE311', PLAQUE = '\uE320';
     private static final int PLAQUE_W = 96, BUTTON_W = 100;   // button text area = width - 2*2 px
     private static final TextColor NUMBER = TextColor.color(0x8A7350);
-    private static final ClickCallback.Options FOREVER =
-            ClickCallback.Options.builder().uses(ClickCallback.UNLIMITED_USES).lifetime(Duration.ofDays(365)).build();
 
     private static final class State {
         BookBuilder.Pages book;                     // null: only the single page of slots[0]
@@ -111,13 +102,13 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
      */
     private static final class Scene {
         final Film film;
-        final Function<Component, Dialog> frame;    // the Dialog around the drawn body
+        final Function<Component, Object> frame;    // the Dialog around the drawn body
         String[] still;                             // the frame made last, and what it shows
-        Dialog dialog;
+        Object dialog;
         int asked = -1;                             // tick being made on the other thread
         volatile Frame made;
 
-        Scene(Film film, Function<Component, Dialog> frame) {
+        Scene(Film film, Function<Component, Object> frame) {
             this.film = film;
             this.frame = frame;
         }
@@ -128,10 +119,10 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
         }
     }
 
-    private record Frame(int tick, String[] texts, Dialog dialog) {
+    private record Frame(int tick, String[] texts, Object dialog) {
     }
 
-    private org.bukkit.scheduler.BukkitTask animTask, liveTask;
+    private Tasks.Task animTask, liveTask;
     /** Frames are put together here, not on the server's thread. One thread: they are cheap and must keep their order. */
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "BookUI-animation");
@@ -150,16 +141,18 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
     }
 
     private final BookUIPlugin plugin;
+    private final Dialogs dialogs;
     private final Map<UUID, State> states = new HashMap<>();
     private final Map<String, ClickEvent> callbacks = new HashMap<>();
-    private final Map<String, DialogAction> actions = new HashMap<>();
+    private final Map<String, Object> actions = new HashMap<>();
     private final Map<Consumer<Player>, Integer> actionIds = new java.util.IdentityHashMap<>();
     private int[][] tiles = {{97, 97, 97, 97}, {97, 97, 97, 97}};
     private int advFwd = 6, advBack = 6, advPlaque = 97;
     private static final int ARROW_PAD = 4;   // clickable margin on each side of the small triangles
 
-    public DialogBookView(BookUIPlugin plugin) {
+    public DialogBookView(BookUIPlugin plugin, Dialogs dialogs) {
         this.plugin = plugin;
+        this.dialogs = dialogs;
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
@@ -169,13 +162,13 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
      */
     @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR, ignoreCancelled = true)
     public void onInventoryOpen(org.bukkit.event.inventory.InventoryOpenEvent e) {
-        if (e.getPlayer() instanceof Player p) drop(p);
+        if (e.getPlayer() instanceof Player p) plugin.tasks().locked(() -> drop(p));
     }
 
     /** The death screen takes over too. */
     @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
     public void onDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
-        drop(e.getEntity());
+        plugin.tasks().locked(() -> drop(e.getEntity()));
     }
 
     /** The book is no longer on the player's screen. */
@@ -255,7 +248,7 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
     @Override
     public void close(Player player) {
         drop(player);
-        player.closeDialog();
+        dialogs.close(player);
     }
 
     @Override
@@ -263,7 +256,7 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
         for (UUID id : states.keySet()) {
             Player p = plugin.getServer().getPlayer(id);
             if (p == null) continue;
-            p.closeDialog();
+            dialogs.close(p);
             if (plugin.isEnabled()) plugin.builder().closed(p, states.get(id).id);
         }
         states.clear();
@@ -357,7 +350,7 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
         s.sent = s.scene.still;
         s.sentAt = tick;
         framesSent++;
-        player.showDialog(s.scene.dialog);
+        dialogs.show(player, s.scene.dialog);
     }
 
     /** Draws the spread. */
@@ -403,43 +396,22 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
 
         // The Dialog footer cannot be removed (a dialog needs at least one button), so the button's label is a themed
         // plaque that covers the vanilla grey button (the label is drawn on top, clipped 2 px inside each side).
-        ActionButton close = ActionButton.builder(plaqueLabel(plugin.lang().plain(lang, "book.close"))).width(BUTTON_W)
-                .tooltip(plugin.lang().text(lang, "book.close-hover"))
-                .action(action("close", (p, st) -> {
+        Dialogs.Button close = new Dialogs.Button(plaqueLabel(plugin.lang().plain(lang, "book.close")), plugin.lang().text(lang, "book.close-hover"), BUTTON_W,
+                actions.computeIfAbsent("close", k -> dialogs.action((p, typed) -> {
                     // a notice's button is also its exit action: Escape lands here too
                     drop(p);
-                    p.closeDialog();
-                })).build();
-        List<DialogInput> inputs = List.of();
-        DialogType type = DialogType.notice(close);
-        if (s.search != null) {
-            inputs = List.of(DialogInput.text("q", plugin.lang().text(lang, "book.search-label")).labelVisible(false)
-                    .width(2 * BUTTON_W).maxLength(32).initial(plugin.builder().query(player, s.id, s.search)).build());
-            ActionButton find = ActionButton.builder(plaqueLabel(plugin.lang().plain(lang, "book.search"))).width(BUTTON_W)
-                    .tooltip(plugin.lang().text(lang, "book.search-hover"))
-                    .action(actions.computeIfAbsent("search", k -> DialogAction.customClick((view, audience) -> {
-                        String q = view.getText("q");
-                        if (audience instanceof Player p) plugin.getServer().getScheduler().runTask(plugin, () -> {
-                            State st = states.get(p.getUniqueId());
-                            if (st == null || st.search == null) return;
-                            st.lastSlot = st.searchSide;
-                            plugin.builder().search(p, st.id, st.search, q);
-                        });
-                    }, FOREVER))).build();
-            type = DialogType.confirmation(find, close);
-        }
-        List<DialogInput> fields = inputs;
-        DialogType buttons = type;
-        return new Scene(Film.of(body, reels), drawn -> {
-            DialogBase base = DialogBase.builder(Component.empty())
-                    .canCloseWithEscape(plugin.settings().closeWithEscape)
-                    .pause(false)
-                    .afterAction(DialogBase.DialogAfterAction.NONE)   // the server replaces or closes the dialog itself
-                    .body(List.of(DialogBody.plainMessage(drawn, WIDGET_W)))
-                    .inputs(fields)
-                    .build();
-            return Dialog.create(f -> f.empty().base(base).type(buttons));
-        });
+                    dialogs.close(p);
+                })));
+        Dialogs.Button find = s.search == null ? null : new Dialogs.Button(plaqueLabel(plugin.lang().plain(lang, "book.search")), plugin.lang().text(lang, "book.search-hover"), BUTTON_W,
+                actions.computeIfAbsent("search", k -> dialogs.action((p, typed) -> {
+                    State st = states.get(p.getUniqueId());
+                    if (st == null || st.search == null) return;
+                    st.lastSlot = st.searchSide;
+                    plugin.builder().search(p, st.id, st.search, typed);
+                })));
+        Dialogs.Field field = find == null ? null : new Dialogs.Field(plugin.lang().text(lang, "book.search-label"), 2 * BUTTON_W, 32, plugin.builder().query(player, s.id, s.search));
+        return new Scene(Film.of(body, reels), drawn -> dialogs.dialog(drawn, WIDGET_W, plugin.settings().closeWithEscape, field,
+                find == null ? close : find, find == null ? null : close));
     }
 
     // ------------------------------------------------------------------ animation
@@ -455,7 +427,7 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
      */
     private void startAnimation() {
         if (animTask != null) return;
-        animTask = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+        animTask = plugin.tasks().every(() -> {
             int tick = BookComponents.glintFrame();
             Settings set = plugin.settings();
             boolean any = false;
@@ -496,18 +468,20 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
     private void startLive() {
         int every = plugin.settings().refreshTicks;
         if (liveTask != null || every <= 0) return;
-        liveTask = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+        liveTask = plugin.tasks().every(() -> {
             boolean any = false;
             for (var e : List.copyOf(states.entrySet())) {
                 State s = e.getValue();
                 Player p = plugin.getServer().getPlayer(e.getKey());
                 if (p == null || s.search != null || s.live[0] == null && s.live[1] == null) continue;
                 any = true;
-                for (int side = 0; side < 2; side++) {
-                    if (s.live[side] == null || s.live[side].equals(s.book.text(p, s.base + side))) continue;
-                    if (states.get(e.getKey()) == s) render(p, s);
-                    break;
-                }
+                plugin.tasks().with(p, () -> {
+                    for (int side = 0; side < 2 && states.get(e.getKey()) == s; side++) {
+                        if (s.live[side] == null || s.live[side].equals(s.book.text(p, s.base + side))) continue;
+                        if (states.get(e.getKey()) == s) render(p, s);
+                        break;
+                    }
+                });
             }
             if (!any) {
                 liveTask.cancel();
@@ -678,21 +652,10 @@ public final class DialogBookView implements BookView, org.bukkit.event.Listener
 
     /** Cached per id: every callback is registered server-side, never create them per render. */
     private ClickEvent cb(String id, BiConsumer<Player, State> run) {
-        return callbacks.computeIfAbsent(id, k -> ClickEvent.callback(audience -> {
-            if (audience instanceof Player p) plugin.getServer().getScheduler().runTask(plugin, () -> {
-                State s = states.get(p.getUniqueId());
-                if (s != null) run.accept(p, s);
-            });
-        }, FOREVER));
-    }
-
-    private DialogAction action(String id, BiConsumer<Player, State> run) {
-        return actions.computeIfAbsent(id, k -> DialogAction.customClick((view, audience) -> {
-            if (audience instanceof Player p) plugin.getServer().getScheduler().runTask(plugin, () -> {
-                State s = states.get(p.getUniqueId());
-                if (s != null || id.equals("close")) run.accept(p, s);
-            });
-        }, FOREVER));
+        return callbacks.computeIfAbsent(id, k -> plugin.platform().callback(p -> {
+            State s = states.get(p.getUniqueId());
+            if (s != null) run.accept(p, s);
+        }));
     }
 
     private static Component space(int px) {

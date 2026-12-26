@@ -7,7 +7,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -71,7 +70,7 @@ final class Updater {
     private final BookUIPlugin plugin;
     private final Path jar;             // where the server looks for the new version: same name as the installed file
     private volatile Status status = new Status(State.NONE, "", "");
-    private BukkitTask task;
+    private Tasks.Task task;
 
     Updater(BookUIPlugin plugin, String jarName) {
         this.plugin = plugin;
@@ -86,7 +85,7 @@ final class Updater {
     void start() {
         stop();
         if (!plugin.settings().updateCheck) return;
-        task = plugin.getServer().getScheduler().runTaskTimerAsynchronously(plugin, this::check, 100, EVERY);
+        task = plugin.tasks().async(this::check, 100, EVERY);
     }
 
     void stop() {
@@ -95,7 +94,7 @@ final class Updater {
     }
 
     private synchronized void check() {
-        Version mine = Version.of(plugin.getPluginMeta().getVersion());
+        Version mine = Version.of(plugin.getDescription().getVersion());
         if (mine == null) return;
         try (HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(15)).build()) {
             HttpResponse<String> r = http.send(request(LATEST, 30).header("Accept", "application/vnd.github+json").build(), HttpResponse.BodyHandlers.ofString());
@@ -117,7 +116,7 @@ final class Updater {
             }
             status = new Status(state, version, page);
             if (!plugin.isEnabled()) return;
-            plugin.getServer().getScheduler().runTask(plugin, () -> {
+            plugin.tasks().main(() -> {
                 tell(plugin.getServer().getConsoleSender());
                 for (Player p : plugin.getServer().getOnlinePlayers()) greet(p);
             });
@@ -194,7 +193,7 @@ final class Updater {
         Status s = status;
         if (s.state() == State.NONE) return;
         Component text = plugin.lang().text(who, s.state() == State.INSTALLED ? "update.installed" : "update.available",
-                "new", s.version(), "current", plugin.getPluginMeta().getVersion(), "page", s.page());
-        if (!text.equals(Component.empty())) who.sendMessage(text.clickEvent(ClickEvent.openUrl(s.page())));
+                "new", s.version(), "current", plugin.getDescription().getVersion(), "page", s.page());
+        if (!text.equals(Component.empty())) plugin.platform().message(who, text.clickEvent(ClickEvent.openUrl(s.page())));
     }
 }

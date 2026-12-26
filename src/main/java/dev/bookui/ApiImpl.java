@@ -18,8 +18,23 @@ import java.util.function.Function;
 final class ApiImpl implements BookUIApi {
     private final BookUIPlugin plugin;
 
-    ApiImpl(BookUIPlugin plugin) {
+    private ApiImpl(BookUIPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    /** On Folia the calls come from many threads: each one waits for the others. */
+    static BookUIApi of(BookUIPlugin plugin) {
+        ApiImpl api = new ApiImpl(plugin);
+        if (!Tasks.REGIONS) return api;
+        return (BookUIApi) java.lang.reflect.Proxy.newProxyInstance(BookUIApi.class.getClassLoader(), new Class<?>[]{BookUIApi.class}, (proxy, method, args) -> {
+            synchronized (plugin.tasks()) {
+                try {
+                    return method.invoke(api, args);
+                } catch (java.lang.reflect.InvocationTargetException e) {
+                    throw e.getCause();
+                }
+            }
+        });
     }
 
     /** The books, or null while they load. */

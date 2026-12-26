@@ -58,3 +58,15 @@ Lo que no cabe no se dibuja. `/bookui info` y la consola indican las páginas qu
 ## Listas en las que se puede buscar
 
 ![Búsqueda en una lista](../images/search.gif)
+
+## Inventarios y mesas de trabajo
+
+![Inventarios](../images/inventory.gif)
+
+![Mesa de trabajo](../images/crafting.gif)
+
+![Yunque](../images/anvil.gif)
+
+![Mesa de encantamientos](../images/enchanting.gif)
+
+![Soporte para pociones](../images/brewing.gif)

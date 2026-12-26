@@ -27,6 +27,11 @@ import java.util.function.Consumer;
 /** Interactive books: loads them, builds their resource pack and opens them. */
 public final class BookUIPlugin extends JavaPlugin implements Listener {
 
+    /** Not a command for people: clicks come back through it on Spigot before 1.21.6. */
+    public static final String CLICK = "click";
+
+    private final Tasks tasks = new Tasks(this);
+    private Platform platform;
     private volatile Settings settings;
     private volatile Lang lang;
     private Placeholders placeholders;
@@ -47,12 +52,20 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        try {
+            platform = Platform.of(this);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            getLogger().log(java.util.logging.Level.SEVERE, "this server is not supported", e);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        BookComponents.sprites = platform.sprites();
         String error = readSettings();
         if (error != null) {
             settings = Settings.defaults(jar("config.yml"), getLogger());
             lang = readLang();
         }
-        placeholders = new Placeholders(getLogger());
+        placeholders = new Placeholders(getLogger(), platform);
         packs = new ResourcePackManager(this);
         glyphs = new ImageGlyphManager(getLogger());
         builder = new BookBuilder(this, glyphs);
@@ -65,17 +78,18 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
         }
         getServer().getPluginManager().registerEvents(packs, this);
         getServer().getPluginManager().registerEvents(this, this);
-        BookUIApi api = new ApiImpl(this);
+        BookUIApi api = ApiImpl.of(this);
         BookUIApi.Holder.set(api);
         getServer().getServicesManager().register(BookUIApi.class, api, this, org.bukkit.plugin.ServicePriority.Normal);
         // once every plugin is enabled, so the books and placeholders they add are already there
-        getServer().getScheduler().runTask(this, () -> {
+        tasks.main(() -> {
             if (!loading && !ready) load(ok -> {
             });
         });
         loadingSoon = true;
         updater = new Updater(this, getFile().getName());
         updater.start();
+        if (Tasks.REGIONS) watchWorlds();
     }
 
     private boolean loadingSoon;
@@ -93,7 +107,7 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
     }
 
     private Lang readLang() {
-        return new Lang(getDataFolder().toPath().resolve("lang"), settings.language, this::jar, getLogger());
+        return new Lang(platform, getDataFolder().toPath().resolve("lang"), settings.language, this::jar, getLogger());
     }
 
     /** A text file of the jar, or null. */
@@ -103,6 +117,14 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    public Tasks tasks() {
+        return tasks;
+    }
+
+    public Platform platform() {
+        return platform;
     }
 
     public Settings settings() {
@@ -126,7 +148,7 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        builder.forget(e.getPlayer());
+        tasks.locked(() -> builder.forget(e.getPlayer()));
     }
 
     @EventHandler
@@ -134,8 +156,26 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
         if (ready) builder.changedWorld(e.getPlayer());
     }
 
+    /** Folia says nothing when a player changes world. */
+    private void watchWorlds() {
+        java.util.Map<java.util.UUID, String> worlds = new java.util.HashMap<>();
+        tasks.every(() -> {
+            worlds.keySet().removeIf(id -> getServer().getPlayer(id) == null);
+            for (Player p : getServer().getOnlinePlayers()) {
+                String now = p.getWorld().getName(), before = worlds.put(p.getUniqueId(), now);
+                if (before != null && !before.equals(now)) tasks.with(p, () -> {
+                    if (ready) builder.changedWorld(p);
+                });
+            }
+        }, 20, 20);
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
+        tasks.locked(() -> joined(e));
+    }
+
+    private void joined(PlayerJoinEvent e) {
         if (!e.getPlayer().hasPlayedBefore()) newcomers.add(e.getPlayer().getUniqueId());
         welcome();
         updater.greet(e.getPlayer());
@@ -148,10 +188,12 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
         if (!ready) return;
         for (java.util.UUID id : newcomers) {
             Player p = getServer().getPlayer(id);
-            if (p != null) for (String b : settings.firstJoinBooks) {
-                if (builder.has(b)) builder.give(p, b);
-                else getLogger().warning("[config] item.give-on-first-join: there is no book '" + b + "'");
-            }
+            if (p != null) tasks.with(p, () -> {
+                for (String b : settings.firstJoinBooks) {
+                    if (builder.has(b)) builder.give(p, b);
+                    else getLogger().warning("[config] item.give-on-first-join: there is no book '" + b + "'");
+                }
+            });
         }
         newcomers.clear();
     }
@@ -159,6 +201,10 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
     /** A right click on a book item opens the book of today, not the copy of its text that the item has. */
     @EventHandler(priority = org.bukkit.event.EventPriority.HIGH)
     public void onUse(PlayerInteractEvent e) {
+        tasks.locked(() -> used(e));
+    }
+
+    private void used(PlayerInteractEvent e) {
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getItem() == null) return;
         if (!settings.itemOpensView || !ready || e.useItemInHand() == org.bukkit.event.Event.Result.DENY && e.getAction() == Action.RIGHT_CLICK_BLOCK) return;
         // a chest, a door or a lectern goes first, as always in the game
@@ -176,8 +222,10 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onPluginDisable(PluginDisableEvent e) {
         if (e.getPlugin() == this) return;
-        placeholders.unregister(e.getPlugin());
-        builder.unregister(e.getPlugin());
+        tasks.locked(() -> {
+            placeholders.unregister(e.getPlugin());
+            builder.unregister(e.getPlugin());
+        });
     }
 
     // ------------------------------------------------------------------ loading
@@ -205,7 +253,7 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
             }
             boolean fine = ok;
             if (!isEnabled()) return;
-            getServer().getScheduler().runTask(this, () -> {
+            tasks.main(() -> {
                 ready = fine;
                 loading = false;
                 boolean send = started || settings.packOnJoin;
@@ -215,7 +263,7 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
                 }
                 if (fine) {
                     welcome();
-                    new BooksLoadedEvent().callEvent();
+                    getServer().getPluginManager().callEvent(new BooksLoadedEvent());
                 }
                 done.accept(fine);
             });
@@ -237,7 +285,7 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
                 builder.needsGameFiles() && settings.downloadClient, getLogger());
         if (newest == null && builder.needsGameFiles()) getLogger().warning("[assets] there is no Minecraft on this machine: the .bb books "
                 + "will have no game textures. Books exported from the editor (.bookui) do not need it.");
-        DynamicAssets.open(newest, DynamicAssets.findVersion(getServer().getMinecraftVersion(), cache), base, getLogger());
+        DynamicAssets.open(newest, DynamicAssets.findVersion(platform.minecraft(), cache), base, getLogger());
         builder.rebuild();
         if (dialogView != null) dialogView.reload(base);
         if (base == null) return;
@@ -252,17 +300,15 @@ public final class BookUIPlugin extends JavaPlugin implements Listener {
 
     private BookView dialogView;
 
-    /** The Dialog view is compiled against Paper 1.21.11; only load it when the server has the Dialog API. */
+    /** The view needs texts that Paper 1.20.6 does not know: only load it when the server has dialogs. */
     private BookView loadDialogView() {
-        try {
-            Class.forName("io.papermc.paper.dialog.Dialog");
-        } catch (ClassNotFoundException e) {
-            getLogger().info("[view] the double page view needs Paper 1.21.7 or newer: books open as normal books");
+        if (platform.dialogs() == null) {
+            getLogger().info("[view] the double page view needs Minecraft 1.21.6 (Paper 1.21.7) or newer: books open as normal books");
             return null;
         }
         try {
             dialogView = (BookView) Class.forName("dev.bookui.dialog.DialogBookView")
-                    .getConstructor(BookUIPlugin.class).newInstance(this);
+                    .getConstructor(BookUIPlugin.class, Dialogs.class).newInstance(this, platform.dialogs());
             return dialogView;
         } catch (ReflectiveOperationException | LinkageError e) {
             getLogger().warning("[view] the double page view could not be loaded: " + e);

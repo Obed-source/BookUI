@@ -14,7 +14,7 @@ error:
   no-player: "<prefix><red><white><player></white> no está conectado."
   book-locked: "<prefix><red>Todavía no puedes leer este libro."
   world: "<prefix><red>En este mundo no se pueden abrir libros."
-  no-dialog: "<prefix><red>La doble página necesita Paper 1.21.7 o más nuevo, y un jugador en 1.21.6 o más nuevo."
+  no-dialog: "<prefix><red>La doble página necesita Minecraft 1.21.6 (Paper 1.21.7) o más nuevo, y un jugador en 1.21.6 o más nuevo."
   unknown-action: "<red>Este botón no hace nada: <action>"
   inventory-full: "<prefix><red><player> no tiene sitio para el libro."
 
@@ -64,7 +64,7 @@ info:
   books: " <gray>Libros: <white><books></white> (<pages> páginas)"
   pack: " <gray>Paquete: <white><mode></white>, <file>, SHA-1 <white><sha1></white>"
   view: " <gray>Doble página: <white><open></white> abiertos, <white><moving></white> animándose, <micros> µs por imagen fuera del hilo del servidor"
-  no-view: " <gray>Doble página: <red>no disponible</red> (necesita Paper 1.21.7 o más nuevo)"
+  no-view: " <gray>Doble página: <red>no disponible</red> (necesita Minecraft 1.21.6, en Paper 1.21.7, o más nuevo)"
   placeholders: " <gray>PlaceholderAPI: <white><state></white>"
   warning: " <yellow><text>"
   "yes": "sí"

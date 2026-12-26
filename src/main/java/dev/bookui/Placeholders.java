@@ -34,7 +34,10 @@ public final class Placeholders {
     private MethodHandle papi;
     private Plugin papiPlugin;
 
-    Placeholders(java.util.logging.Logger log) {
+    private final Platform platform;
+
+    Placeholders(java.util.logging.Logger log, Platform platform) {
+        this.platform = platform;
         this.log = log;
     }
 
@@ -96,10 +99,10 @@ public final class Placeholders {
         }
     }
 
-    private static String basic(Player p, String name) {
+    private String basic(Player p, String name) {
         return switch (name) {
             case "player_name" -> p.getName();
-            case "player_displayname" -> net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(p.displayName());
+            case "player_displayname" -> platform.displayName(p);
             case "player_level" -> String.valueOf(p.getLevel());
             case "player_exp" -> String.valueOf(Math.round(p.getExp() * 100));
             case "player_health" -> String.valueOf((int) Math.ceil(p.getHealth()));

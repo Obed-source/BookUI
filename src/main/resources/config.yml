@@ -26,7 +26,7 @@ books:
   # Book opened by /bookui. The plugin loads every .bookui and .bb file of the "books" folder.
   default: server
   # Which book is opened:
-  # auto   = forced by version: dialog (double page, animations) on Paper 1.21.7+ with a 1.21.6+ client, written book on the rest
+  # auto   = forced by version: dialog (double page, animations) on Spigot 1.21.6+ or Paper 1.21.7+ with a 1.21.6+ client, written book on the rest
   # book   = written book for everybody
   # player = like auto, but each player can change it with /bookui view
   force-type: auto

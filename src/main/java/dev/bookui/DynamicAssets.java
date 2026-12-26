@@ -38,6 +38,8 @@ public final class DynamicAssets {
     public static final int[] SIZES = {8, 16, 24, 32, 48, 64};
     public static final int OWN_MIN = 8, OWN_MAX = 160;
     public static final String OWN = "propia/";
+    /** Where a package keeps the mobs the editor drew: entity/cow/cow_warm -> entity3d/cow/cow_warm. */
+    static final String MOBS = "minecraft:entity3d/";
     public static final Key FONT = Key.key("bookui", "dyn");
     static final int GLINT_FRAMES = 1650, SS = 2, COLS = 50, CELL = 16 * SS;
 
@@ -197,6 +199,8 @@ public final class DynamicAssets {
         if (name.contains(":")) return exists(name) ? name : null;
         if (InventoryIcons.has(name)) return InventoryIcons.ID + name;           // a block: as the inventory shows it
         for (String p : name.contains("/") ? new String[]{name} : new String[]{"item/" + name, "block/" + name}) {
+            // the editor exports the textures of the mobs already drawn in 3D
+            if (p.startsWith("entity/") && exists(MOBS + p.substring(7))) return MOBS + p.substring(7);
             if (exists("minecraft:" + p)) return "minecraft:" + p;
         }
         if (series("minecraft:" + name) != null) return "minecraft:" + name;
@@ -413,10 +417,10 @@ public final class DynamicAssets {
         if (img == null) return null;
         Cell c = cell(tex, img);
         if (c.w() > 256 || c.h() > 256) return null;           // the client's font atlas pages are 256 px
-        // icons 8 px; items and blocks 16 px; everything else (interface, paintings, mobs...) its own size, if it fits
+        // icons 8 px; items and blocks 16 px; mobs 48 px; everything else (interface, paintings...) its own size, if it fits
         if (size == 0) {
             size = ImageGlyphManager.iconTexture(name) != null ? 8
-                    : tex.startsWith("minecraft:item/") || tex.startsWith("minecraft:block/") || tex.startsWith(InventoryIcons.ID) ? 16 : natural(c.w(), c.h());
+                    : tex.startsWith("minecraft:item/") || tex.startsWith("minecraft:block/") || tex.startsWith(InventoryIcons.ID) ? 16 : tex.startsWith(MOBS) ? 48 : natural(c.w(), c.h());
         }
         int ascent = ascent(hang, size);
         if (mod == '*') {

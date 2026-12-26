@@ -1,16 +1,24 @@
-# BookUI: interactive books for Paper
+# BookUI: interactive books for Spigot, Paper, Purpur and Folia
 
 [![Release](https://img.shields.io/github/v/release/Obed-source/BookUI?label=release&color=brightgreen)](https://github.com/Obed-source/BookUI/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Obed-source/BookUI/total?color=brightgreen)](https://github.com/Obed-source/BookUI/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/Obed-source/BookUI/build.yml?branch=master)](https://github.com/Obed-source/BookUI/actions)
 [![Java](https://img.shields.io/badge/Java-21%2B-007ec6)](https://adoptium.net/temurin/releases/?version=21)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.6%2B-97ca00)](https://papermc.io/downloads/paper)
-[![Paper](https://img.shields.io/badge/server-Paper-007ec6)](https://papermc.io/downloads/paper)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.6%2B-97ca00)](#compatibility)
+[![Server](https://img.shields.io/badge/server-Spigot%20%7C%20Paper%20%7C%20Purpur%20%7C%20Folia-007ec6)](#compatibility)
 [![PlaceholderAPI](https://img.shields.io/badge/PlaceholderAPI-optional-97ca00)](https://www.spigotmc.org/resources/placeholderapi.6245/)
 
 Books with pictures, animations, buttons, tables and inventories for Minecraft servers. They are made with a [visual editor](https://github.com/Obed-source/BookUI-web), without mods: players only need the resource pack that the plugin creates by itself.
 
 ![Tooltips with pictures](wiki/images/hovers.gif)
+
+| Inventories | Crafting |
+|---|---|
+| ![Inventories](wiki/images/inventory.gif) | ![Crafting](wiki/images/crafting.gif) |
+| **Anvil** | **Enchanting table** |
+| ![Anvil](wiki/images/anvil.gif) | ![Enchanting table](wiki/images/enchanting.gif) |
+
+![Brewing stand](wiki/images/brewing.gif)
 
 - **Three sample books**: `server` (welcome guide), `classes` (RPG classes) and `technomagic` (custom content).
 - **Four book designs**, languages, placeholders and an API for other plugins.
@@ -23,12 +31,14 @@ BookUI has two renderers, and by default the versions of the server and the clie
 
 | Server | Client | Renderer |
 |---|---|---|
-| Paper 1.21.7+ | 1.21.6+ | **Dialog**: double page, animations, live placeholders |
-| Paper 1.21.7+ | older | **Written book**: single page, static |
-| Paper 1.20.6 to 1.21.6 | any | **Written book** |
+| Spigot 1.21.6+, or Paper, Purpur and Folia 1.21.7+ | 1.21.6+ | **Dialog**: double page, animations, live placeholders |
+| The same | older (with ViaVersion) | **Written book**: single page, static |
+| Older, from 1.20.6 | any | **Written book** |
 
 - Dialogs do not exist before Minecraft 1.21.6, and Paper has the API for them since 1.21.7.
-- 1.20.6 is the API that the plugin is compiled against, and it runs on Java 21. Older servers are not supported.
+- 1.20.6 is the oldest API that the plugin uses, and it runs on Java 21. Older servers are not supported.
+- Tested on Spigot, Paper, Purpur and Folia 1.21.11 with the same jar. The other versions use the same code but have not been tested one by one.
+- Folia: each player is handled on the thread of their region. Commands of a button run as the player, on that same thread.
 
 `books.force-type` in `config.yml` changes the rule: `auto` (the table above), `book` (written book for everybody) or `player` (each player can switch with `/bookui view`).
 
@@ -162,6 +172,8 @@ Build it with Java 21: `./gradlew build` leaves the plugin and `BookUI-API-<vers
 
 - Website: [bookui-wiki.obed-source.workers.dev](https://bookui-wiki.obed-source.workers.dev)
 - In this repository: [English](wiki/en/index.md) · [Español](wiki/es/index.md)
+
+The jar includes [Adventure](https://github.com/PaperMC/adventure) (MIT) for Spigot. Paper uses its own.
 
 ---
 

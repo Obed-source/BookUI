@@ -1,11 +1,11 @@
 package dev.bookui;
 
-import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -26,10 +26,12 @@ public final class Lang {
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
     private final Map<String, Map<String, String>> languages = new HashMap<>();
+    private final Platform platform;
     private final String chosen;            // null: each player's own
 
     /** jar: text of a file of the jar, or null. */
-    Lang(Path dir, String language, Function<String, String> jar, Logger log) {
+    Lang(Platform platform, Path dir, String language, Function<String, String> jar, Logger log) {
+        this.platform = platform;
         String english = jar.apply("lang/en.yml");
         languages.put("en", flat(YamlFiles.merge(new YamlConfiguration(), english).values()));
         try {
@@ -76,10 +78,10 @@ public final class Lang {
     }
 
     /** Language somebody reads the messages in. */
-    public String of(Audience who) {
+    public String of(CommandSender who) {
         if (chosen != null) return chosen;
         if (!(who instanceof Player p)) return "en";
-        String full = p.locale().toString().toLowerCase(Locale.ROOT), base = p.locale().getLanguage();
+        String full = p.getLocale().toLowerCase(Locale.ROOT), base = full.replaceFirst("_.*", "");
         return languages.containsKey(full) ? full : languages.containsKey(base) ? base : "en";
     }
 
@@ -105,11 +107,11 @@ public final class Lang {
         return PlainTextComponentSerializer.plainText().serialize(text(language, key));
     }
 
-    public Component text(Audience who, String key, Object... args) {
+    public Component text(CommandSender who, String key, Object... args) {
         return text(of(who), key, args);
     }
 
-    public void send(Audience who, String key, Object... args) {
-        if (!raw(of(who), key).isEmpty()) who.sendMessage(text(who, key, args));
+    public void send(CommandSender who, String key, Object... args) {
+        if (!raw(of(who), key).isEmpty()) platform.message(who, text(who, key, args));
     }
 }

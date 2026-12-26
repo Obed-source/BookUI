@@ -9,6 +9,7 @@ val paperApi: String by project
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") { content { includeGroup("org.spigotmc") } }
 }
 
 java {
@@ -19,8 +20,16 @@ java {
 // in its own source set and loaded by reflection only on servers that have the API. The core stays 1.20.6.
 val paperDialogApi = "1.21.11-R0.1-SNAPSHOT"
 
+// Spigot has no Adventure: it goes in the jar. Paper has its own and uses that one.
+val adventure = "4.26.1"
+val bundled by configurations.creating { isTransitive = true }
+
 sourceSets {
     create("dialog") {
+        compileClasspath += sourceSets.main.get().output
+    }
+    // Spigot: texts and dialogs by its own API. Loaded only there.
+    create("spigot") {
         compileClasspath += sourceSets.main.get().output
     }
     // Offline layout checker: builds every page with Adventure only (no server) and measures widths/lines.
@@ -31,8 +40,13 @@ sourceSets {
 }
 
 dependencies {
-    // Only Paper API (compileOnly). No shaded or external runtime libraries.
+    // Paper API (compileOnly). The only library in the jar is Adventure, for Spigot.
     compileOnly("io.papermc.paper:paper-api:$paperApi")
+    listOf("api", "text-minimessage", "text-serializer-gson", "text-serializer-plain").forEach {
+        bundled("net.kyori:adventure-$it:$adventure") { exclude(group = "com.google.code.gson"); exclude(group = "org.jetbrains"); exclude(group = "org.jspecify") }
+        "spigotCompileOnly"("net.kyori:adventure-$it:$adventure")
+    }
+    "spigotCompileOnly"("org.spigotmc:spigot-api:1.21.11-R0.2-SNAPSHOT")
     "dialogCompileOnly"("io.papermc.paper:paper-api:$paperDialogApi")
 }
 
@@ -96,7 +110,12 @@ tasks.processResources {
 
 tasks.jar {
     archiveFileName.set("BookUI-${project.version}.jar")
-    from(sourceSets["dialog"].output)
+    from(sourceSets["dialog"].output, sourceSets["spigot"].output)
+    from({ bundled.map { zipTree(it) } }) {
+        exclude("META-INF/MANIFEST.MF", "META-INF/maven/**", "META-INF/versions/**", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "module-info.class", "META-INF/LICENSE*", "META-INF/proguard/**")
+    }
+    from("licenses") { into("META-INF/licenses") }
+    manifest.attributes("paperweight-mappings-namespace" to "mojang")     // it uses nothing of the game on Paper: no need to translate it
 }
 
 val layoutCheck by tasks.registering(JavaExec::class) {

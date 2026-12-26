@@ -14,7 +14,7 @@ error:
   no-player: "<prefix><red>Player <white><player></white> is not online."
   book-locked: "<prefix><red>You can't read this book yet."
   world: "<prefix><red>Books can't be opened in this world."
-  no-dialog: "<prefix><red>The double page view needs Paper 1.21.7 or newer, and a player on 1.21.6 or newer."
+  no-dialog: "<prefix><red>The double page view needs Minecraft 1.21.6 (Paper 1.21.7) or newer, and a player on 1.21.6 or newer."
   unknown-action: "<red>This button does nothing: <action>"
   inventory-full: "<prefix><red><player> has no room for the book."
 
@@ -64,7 +64,7 @@ info:
   books: " <gray>Books: <white><books></white> (<pages> pages)"
   pack: " <gray>Pack: <white><mode></white>, <file>, SHA-1 <white><sha1></white>"
   view: " <gray>Double page: <white><open></white> open, <white><moving></white> moving, <micros> µs per picture outside the server's thread"
-  no-view: " <gray>Double page: <red>not available</red> (needs Paper 1.21.7 or newer)"
+  no-view: " <gray>Double page: <red>not available</red> (needs Minecraft 1.21.6, on Paper 1.21.7, or newer)"
   placeholders: " <gray>PlaceholderAPI: <white><state></white>"
   warning: " <yellow><text>"
   "yes": "yes"

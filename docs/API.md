@@ -10,7 +10,7 @@ depend: [BookUI]        # or softdepend, if your plugin also works without it
 dependencies { compileOnly(files("libs/BookUI-API-1.0.0.jar")) }
 ```
 
-Everything goes through `BookUIApi`, from the server's thread:
+Everything goes through `BookUIApi`, from the server's thread (on Folia, from the thread of the player's region):
 
 ```java
 BookUIApi books = BookUIApi.get();      // also in Bukkit's ServicesManager

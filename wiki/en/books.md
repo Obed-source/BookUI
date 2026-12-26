@@ -58,3 +58,15 @@ What does not fit is not drawn. `/bookui info` and the console list the pages th
 ## Lists that can be searched
 
 ![Searching in a list](../images/search.gif)
+
+## Inventories and workstations
+
+![Inventories](../images/inventory.gif)
+
+![Crafting](../images/crafting.gif)
+
+![Anvil](../images/anvil.gif)
+
+![Enchanting table](../images/enchanting.gif)
+
+![Brewing stand](../images/brewing.gif)

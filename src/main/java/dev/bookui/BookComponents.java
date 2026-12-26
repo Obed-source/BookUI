@@ -483,12 +483,16 @@ public final class BookComponents {
         return out;
     }
 
+    /** False when the game does not know them, whatever the Adventure of the jar says. */
+    static boolean sprites = true;
+
     /**
      * Tries to build a 1.21.9+ "object" text component that shows a sprite from a texture atlas.
      * Built from JSON on purpose: compiling against the 1.20.6 API keeps the plugin loadable on old servers,
      * and on servers whose Adventure does not know the type, deserialization fails -> empty Optional.
      */
     public static Optional<Component> atlasSprite(String atlas, String sprite) {
+        if (!sprites) return Optional.empty();
         String json = "{\"type\":\"object\",\"object\":\"atlas\",\"atlas\":\"" + atlas + "\",\"sprite\":\"" + sprite + "\"}";
         try {
             Component c = GsonComponentSerializer.gson().deserialize(json);

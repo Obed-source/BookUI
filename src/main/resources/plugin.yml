@@ -2,8 +2,9 @@ name: BookUI
 version: '${version}'
 main: dev.bookui.BookUIPlugin
 api-version: '1.20'
+folia-supported: true
 description: Interactive, animated books made with a visual editor.
-softdepend: [PlaceholderAPI]
+softdepend: [PlaceholderAPI, ViaVersion]
 commands:
   bookui:
     description: Opens and manages the books.

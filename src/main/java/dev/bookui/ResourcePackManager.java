@@ -1,8 +1,6 @@
 package dev.bookui;
 
 import com.sun.net.httpserver.HttpServer;
-import net.kyori.adventure.resource.ResourcePackInfo;
-import net.kyori.adventure.resource.ResourcePackRequest;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -143,12 +141,7 @@ public final class ResourcePackManager implements Listener {
     public boolean send(Player player) {
         URI uri = uri();
         if (uri == null) return false;
-        player.sendResourcePacks(ResourcePackRequest.resourcePackRequest()
-                .packs(ResourcePackInfo.resourcePackInfo(PACK_ID, uri, hash()))
-                .required(plugin.settings().packRequired)
-                .prompt(plugin.lang().text(player, "pack.prompt"))
-                .replace(false)
-                .build());
+        plugin.platform().sendPack(player, PACK_ID, uri, hash(), plugin.settings().packRequired, plugin.lang().text(player, "pack.prompt"));
         return true;
     }
 

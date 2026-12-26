@@ -56,6 +56,12 @@ public final class BookCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender s, Command command, String label, String[] args) {
+        if (args.length == 2 && args[0].equals(BookUIPlugin.CLICK) && s instanceof Player p && plugin.platform().command(p, args[1])) return true;
+        plugin.tasks().locked(() -> run(s, label, args));
+        return true;
+    }
+
+    private boolean run(CommandSender s, String label, String[] args) {
         Lang lang = plugin.lang();
         String sub = args.length == 0 ? "open" : args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("help")) {
@@ -117,18 +123,18 @@ public final class BookCommand implements TabExecutor {
                 }
                 List<Player> to = players(s, args[1]);
                 if (to.isEmpty()) lang.send(s, "error.no-player", "player", args[1]);
-                for (Player p : to) {
+                for (Player p : to) plugin.tasks().with(p, () -> {
                     if (sub.equals("give")) {
                         if (!books.give(p, id)) {
                             lang.send(s, "error.inventory-full", "player", p.getName());
-                            continue;
+                            return;
                         }
                         lang.send(p, "give.receiver", "title", books.title(id));
                         if (p != s) lang.send(s, "give.sender", "title", books.title(id), "player", p.getName());
                     } else if (page(s, p, id, args.length > 3 ? args[3] : null) && p != s) {
                         lang.send(s, "send.sender", "title", books.title(id), "player", p.getName());
                     }
-                }
+                });
             }
             case "info" -> info(s);
             default -> {
@@ -160,6 +166,7 @@ public final class BookCommand implements TabExecutor {
     }
 
     private static List<Player> players(CommandSender s, String who) {
+        if (who.equals("@a")) return List.copyOf(org.bukkit.Bukkit.getOnlinePlayers());
         if (who.startsWith("@")) {
             try {
                 return org.bukkit.Bukkit.selectEntities(s, who).stream().filter(Player.class::isInstance).map(Player.class::cast).toList();
@@ -178,7 +185,7 @@ public final class BookCommand implements TabExecutor {
         lang.send(s, ids.isEmpty() ? "list.empty" : "list.header", "amount", ids.size());
         for (String id : ids) {
             Component line = lang.text(s, "list.line", "book", id, "title", books.title(id));
-            s.sendMessage(may(s, "open") ? line.clickEvent(ClickEvent.runCommand("/" + label + " open " + id)).hoverEvent(HoverEvent.showText(lang.text(s, "list.hover"))) : line);
+            plugin.platform().message(s, may(s, "open") ? line.clickEvent(ClickEvent.runCommand("/" + label + " open " + id)).hoverEvent(HoverEvent.showText(lang.text(s, "list.hover"))) : line);
         }
     }
 
@@ -186,7 +193,7 @@ public final class BookCommand implements TabExecutor {
         Lang lang = plugin.lang();
         BookBuilder books = plugin.builder();
         String l = lang.of(s);
-        lang.send(s, "info.version", "version", plugin.getPluginMeta().getVersion(), "minecraft", plugin.getServer().getMinecraftVersion());
+        lang.send(s, "info.version", "version", plugin.getDescription().getVersion(), "minecraft", plugin.platform().minecraft());
         lang.send(s, "info.books", "books", String.join(", ", books.bookIds()), "pages", books.pageCount());
         lang.send(s, "info.pack", "mode", plugin.settings().packMode, "file", plugin.packs().zipName(), "sha1", plugin.packs().sha1());
         BookView.Stats st = books.dialogStats();
@@ -200,6 +207,10 @@ public final class BookCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command command, String alias, String[] args) {
+        return plugin.tasks().locked(() -> complete(s, args));
+    }
+
+    private List<String> complete(CommandSender s, String[] args) {
         if (args.length == 1) {
             List<String> all = new ArrayList<>(SUBS.keySet().stream().filter(k -> offered(s, k)).toList());
             all.add("help");
