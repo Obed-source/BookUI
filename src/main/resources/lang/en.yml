@@ -1,0 +1,83 @@
+# Messages of the plugin, in MiniMessage format (https://docs.advntr.dev/minimessage/format.html).
+# Leave a message empty ("") to hide it. Words between < > that are not colours are filled by the plugin.
+prefix: "<gold>BookUI</gold> <dark_gray>»</dark_gray> "
+
+error:
+  no-permission: "<prefix><red>You don't have permission to do that."
+  players-only: "<prefix><red>Only players can do that."
+  loading: "<prefix><yellow>The books are still loading, one moment..."
+  load-failed: "<prefix><red>The books could not be loaded. Check the console and use <white>/bookui reload</white>."
+  unknown-command: "<prefix><red>Unknown command. Use <white>/bookui help</white>."
+  usage: "<prefix><red>Usage: <white><usage></white>"
+  no-book: "<prefix><red>There is no book called <white><book></white>. See <white>/bookui list</white>."
+  no-page: "<prefix><red>That book has no page <white><page></white>."
+  no-player: "<prefix><red>Player <white><player></white> is not online."
+  book-locked: "<prefix><red>You can't read this book yet."
+  world: "<prefix><red>Books can't be opened in this world."
+  no-dialog: "<prefix><red>The double page view needs Paper 1.21.7 or newer, and a player on 1.21.6 or newer."
+  unknown-action: "<red>This button does nothing: <action>"
+  inventory-full: "<prefix><red><player> has no room for the book."
+
+help:
+  header: "<prefix><gray>Commands"
+  line: " <yellow><usage></yellow> <dark_gray>-</dark_gray> <gray><what>"
+  open: "Opens a book"
+  list: "Shows the books you can read"
+  view: "Double page with animations, or normal book"
+  pack: "Sends you the resource pack again"
+  give: "Gives a player a book"
+  send: "Opens a book on a player's screen"
+  info: "State of the plugin"
+  reload: "Loads the settings, the books and the pack again"
+
+list:
+  header: "<prefix><gray>Books <dark_gray>(<amount>)"
+  line: " <dark_gray>-</dark_gray> <yellow><title></yellow> <dark_gray>(<book>)"
+  hover: "<gray>Click to open it"
+  empty: "<prefix><gray>There are no books for you."
+
+view:
+  dialog: "<prefix><green>Your books now open as a <white>double page</white>."
+  book: "<prefix><green>Your books now open as a <white>normal book</white>."
+  auto: "<prefix><green>Your books now open the way the server decides."
+
+give:
+  sender: "<prefix><green>You gave <white><title></white> to <white><player></white>."
+  receiver: "<prefix><green>You got the book <white><title></white>."
+
+send:
+  sender: "<prefix><green><white><title></white> opened for <white><player></white>."
+
+pack:
+  disabled: "<prefix><yellow>This server does not send the pack by itself."
+  prompt: "<gold>The books of this server need this resource pack."
+
+reload:
+  start: "<prefix><gray>Reloading. The server keeps running..."
+  done: "<prefix><green>Reloaded in <time> ms: <books> books, <pages> pages, <warnings> warnings."
+  failed: "<prefix><red>The reload failed. Check the console."
+  config: "<prefix><red>config.yml has a mistake and was not read, the previous settings stay: <white><error></white>"
+
+info:
+  version: "<prefix><white><version></white> <gray>on Minecraft <white><minecraft></white>"
+  books: " <gray>Books: <white><books></white> (<pages> pages)"
+  pack: " <gray>Pack: <white><mode></white>, <file>, SHA-1 <white><sha1></white>"
+  view: " <gray>Double page: <white><open></white> open, <white><moving></white> moving, <micros> µs per picture outside the server's thread"
+  no-view: " <gray>Double page: <red>not available</red> (needs Paper 1.21.7 or newer)"
+  placeholders: " <gray>PlaceholderAPI: <white><state></white>"
+  warning: " <yellow><text>"
+  "yes": "yes"
+  "no": "no"
+
+update:
+  available: "<prefix><green>Version <white><new></white> is out (you have <current>). <aqua><page></aqua>"
+  installed: "<prefix><green>Version <white><new></white> is downloaded. Restart the server to install it."
+
+book:
+  close: "Close"
+  close-hover: "Close the book"
+  search: "Search"
+  search-hover: "Look for what you typed"
+  search-label: "Search"
+  previous: "<gray>Previous page"
+  next: "<gray>Next page"

@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": { "\uE70F": -1 }
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/toast/advancement.png",
+      "height": 32,
+      "ascent": 6,
+      "chars": ["\uE700\uE701\uE702\uE703\uE704\uE705\uE706\uE707\uE708\uE709"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/toast/recipe.png",
+      "height": 32,
+      "ascent": 6,
+      "chars": ["\uE710\uE711\uE712\uE713\uE714\uE715\uE716\uE717\uE718\uE719"]
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "bookui:font/allay.png",
+      "height": 63,
+      "ascent": 7,
+      "chars": ["\uE000"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/piglin.png",
+      "height": 63,
+      "ascent": 7,
+      "chars": ["\uE001"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/warden.png",
+      "height": 63,
+      "ascent": 7,
+      "chars": ["\uE002"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/allay.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE003"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/piglin.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE004"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/warden.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE005"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/breeze_grid.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": ["\uE010\uE011\uE012","\uE013\uE014\uE015","\uE016\uE017\uE018"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/divider.png",
+      "height": 5,
+      "ascent": 5,
+      "chars": ["\uE020"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/tabbar_0.png",
+      "height": 3,
+      "ascent": 2,
+      "chars": ["\uE021"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/tabbar_1.png",
+      "height": 3,
+      "ascent": 2,
+      "chars": ["\uE022"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/tabbar_2.png",
+      "height": 3,
+      "ascent": 2,
+      "chars": ["\uE023"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/tabbar_none.png",
+      "height": 3,
+      "ascent": 2,
+      "chars": ["\uE026"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/vline.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": ["\uE027"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/hline.png",
+      "height": 1,
+      "ascent": -1,
+      "chars": ["\uE028"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/fill.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE029"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/segment.png",
+      "height": 5,
+      "ascent": 5,
+      "chars": ["\uE024"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/button.png",
+      "height": 11,
+      "ascent": 9,
+      "chars": ["\uE025"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_heart.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE040"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_sword.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE041"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_boot.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE042"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_shield.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE043"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_star.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE044"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_map.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE045"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_chest.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE046"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_eye.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE047"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_lock.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE048"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_check.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE049"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_clock.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE04A"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_pin.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE04B"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_gold.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE04C"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/icon_cross.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE04D"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/head_allay.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE060"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/head_piglin.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE061"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/head_warden.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE062"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/head_enderman.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE063"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/head_breeze.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE064"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/head_creeper.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE065"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/allay_mcmeta_strip.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE070"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:font/allay_frames.png",
+      "height": 27,
+      "ascent": 7,
+      "chars": ["\uE071\uE072\uE073\uE074"]
+    }
+  ]
+}

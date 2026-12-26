@@ -1,0 +1,114 @@
+# ---------------------------------------------------------------------------------------------
+#  BookUI - configuration. Apply your changes with /bookui reload.
+#  When a new version of the plugin adds options, they are added to this file by themselves:
+#  your values stay and the previous file is kept in the "backups" folder.
+# ---------------------------------------------------------------------------------------------
+
+# Do not touch: tells the plugin which options this file already has.
+config-version: 3
+
+# Language of the messages and of the buttons of the books: any file of the "lang" folder (en, es...).
+# auto = each player sees the language of their own game, or English when there is no file for it.
+language: en
+
+# Writes in the console what the plugin does with the resource pack and the books.
+debug: false
+
+# New official versions of the plugin (https://github.com/Obed-source/BookUI/releases). Snapshots are never offered.
+updates:
+  # true = looks for a new version at start and every 12 hours, and tells the console and the operators.
+  check: true
+  # true  = also downloads it. It is installed the next time the server starts.
+  # false = only tells you.
+  auto-update: false
+
+books:
+  # Book opened by /bookui. The plugin loads every .bookui and .bb file of the "books" folder.
+  default: server
+  # auto   = double page with animations when the server and the player allow it, else the normal book
+  # dialog = the same as auto
+  # book   = always the normal Minecraft book (one page, no animations)
+  view: auto
+  # true = a book opens again on the page where the player left it (until they disconnect).
+  remember-page: false
+  # true = to read a book the player needs bookui.book.<book> (or bookui.book.* for all of them).
+  per-book-permissions: false
+  # Books of the folder that must not be loaded, by name: [old-guide, draft]
+  disabled: []
+  # Worlds where books cannot be opened, except with bookui.bypass.worlds
+  disabled-worlds: []
+
+# The book as an item (/bookui give).
+item:
+  # true = a right click opens the up-to-date book, with animations and the reader's own data.
+  # false = Minecraft opens the text that the item had when it was given.
+  open-with-view: true
+  # true = giving a book takes away the old copies of that same book.
+  replace-old-copies: true
+  # Books given to players the first time they join: [server]
+  give-on-first-join: []
+  # The enchanted shine that Minecraft gives to written books.
+  glow: true
+  # Extra lines under the name, in MiniMessage format: ["<gray>Right click to read"]
+  lore: []
+
+# Only in the double page view. Pictures always move in a loop while the book is open.
+animations:
+  enabled: true
+  # Pictures per second, from 1 to 20. A lower number sends less data to the players.
+  max-fps: 20
+  # The same for the pictures that move inside a tooltip.
+  tooltip-fps: 10
+  # true = players with a bad connection (more than 250 ms) get fewer pictures per second.
+  adapt-to-ping: true
+
+# The double page view.
+dialog:
+  close-with-escape: true
+  page-numbers: true
+  page-sound:
+    # Any sound of the game or of a resource pack. Empty = no sound.
+    name: item.book.page_turn
+    volume: 1.0
+    pitch: 1.0
+
+# %player_name%, %player_level%... in the text of a book: each player sees their own data.
+# With PlaceholderAPI installed, all of its placeholders work too.
+placeholders:
+  enabled: true
+  # Seconds between updates while the page is open (double page view only). 0 = only when the page is opened.
+  refresh-seconds: 2
+
+# Small icons (heart, sword, heads...): auto | vanilla | custom
+#   vanilla = the game's own pictures (server and players on 1.21.9 or newer)
+#   custom  = pictures of the resource pack (any version)
+icons: auto
+
+# Game textures. The books made with the editor (.bookui) bring their own: this is only for plain .bb files.
+assets:
+  # Path of a Minecraft client jar. auto = the newest one found on this machine.
+  client-jar: auto
+  # true = when there is none, the latest one is downloaded from Mojang (once).
+  download-client: true
+
+resource-pack:
+  # Look of the book: template-1 (worn parchment) | template-2 (the book screen of the game)
+  #                   template-3 (red leather, ribbon) | template-4 (brown leather, gold corners)
+  theme: template-1
+  # none      = the plugin sends nothing. The pack is plugins/BookUI/bookui-pack-<theme>.zip
+  # url       = sends the pack from a public direct download address (you upload the zip there)
+  # self-host = the plugin itself serves the zip: players must reach public-address:port (open that port)
+  mode: none
+  url: ""
+  # SHA-1 of the file at "url". Empty = the one of the zip made by the plugin (/bookui info shows it).
+  # The pack changes when the books change: upload it again.
+  sha1: ""
+  # true = players who refuse the pack are disconnected.
+  required: false
+  send-on-join: true
+  # false = the plugin does not overwrite plugins/BookUI/base/, so you can edit the pack it starts from.
+  extract-bundled: true
+  self-host:
+    bind: 0.0.0.0
+    port: 8765
+    public-address: 127.0.0.1

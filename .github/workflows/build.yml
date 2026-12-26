@@ -1,0 +1,119 @@
+# master         -> a new official release (the version follows the last one, see below)
+# other branches -> a snapshot: a pre-release that the plugin's updater never reads
+# pull requests  -> only checked. Nothing is published until they are merged into master
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'wiki/**', 'docs/**']
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      kind: ${{ steps.version.outputs.kind }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The version is the one of gradle.properties. When it is already published, the last number goes up by one.
+      # For 1.1.0 or 2.0.0, write it in gradle.properties and push.
+      - name: Version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BRANCH: ${{ github.ref_name }}
+          RUN: ${{ github.run_number }}
+        run: |
+          form='[0-9]+\.[0-9]+\.[0-9]+'
+          base=$(sed -n 's/^version=//p' gradle.properties | tr -d '\r')
+          [[ $base =~ ^$form$ ]] || { echo "::error::version in gradle.properties must look like 1.2.3"; exit 1; }
+          here=$(git tag --points-at HEAD | grep -Ex "v$form" | tail -1 || true)
+          last=$(git tag | grep -Ex "v$form" | sort -V | tail -1 | tr -d v || true)
+          next=$base
+          if [[ -n $last && $(printf '%s\n%s\n' "$base" "$last" | sort -V | tail -1) == "$last" ]]; then
+            next="${last%.*}.$(( ${last##*.} + 1 ))"
+          fi
+          if [[ $EVENT == pull_request ]]; then
+            kind=check version="$next-PR.$RUN" tag=
+          elif [[ $REF != refs/heads/master ]]; then
+            name=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')
+            kind=snapshot version="$next-SNAPSHOT.$RUN" tag="snapshot-$name"
+          elif [[ -n $here ]]; then
+            kind=check version="${here#v}" tag=          # this commit was already released
+          else
+            kind=release version=$next tag="v$next"
+          fi
+          printf 'kind=%s\nversion=%s\ntag=%s\n' "$kind" "$version" "$tag" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build and check
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./gradlew build "-Pversion=$VERSION" --console=plain
+          ./gradlew filmCheck "-Pversion=$VERSION" --console=plain -q | tee film.txt
+          grep -Eq 'comparaciones: [1-9][0-9]*, distintas: 0$' film.txt
+          for book in server classes technomagic; do
+            ./gradlew layoutCheck "-Pversion=$VERSION" "-Pbook=build/books/$book.bookui" --console=plain -q | grep 'Layout warnings: 0'
+          done
+          mkdir out
+          cp "build/libs/BookUI-$VERSION.jar" "build/libs/BookUI-API-$VERSION.jar" out/
+          git archive --format=zip --prefix="BookUI-$VERSION/" -o "out/BookUI-$VERSION-src.zip" HEAD
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BookUI-${{ steps.version.outputs.version }}
+          path: out/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.kind != 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+      BRANCH: ${{ github.ref_name }}
+      KIND: ${{ needs.build.outputs.kind }}
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: BookUI-${{ needs.build.outputs.version }}
+          path: out
+      - name: Release
+        if: env.KIND == 'release'
+        run: gh release create "$TAG" out/* --target "$SHA" --title "BookUI $VERSION" --generate-notes --latest
+      - name: Snapshot
+        if: env.KIND == 'snapshot'
+        run: |
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" out/* --target "$SHA" --title "Snapshot $BRANCH ($VERSION)" --prerelease --latest=false \
+            --notes "Test build of the branch \`$BRANCH\`, commit $SHA. It may not work. The plugin never updates to a snapshot."

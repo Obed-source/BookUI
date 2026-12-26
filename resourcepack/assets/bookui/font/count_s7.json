@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "bookui:font/count_s.png",
+      "height": 5,
+      "ascent": 4,
+      "chars": [
+        "0123456789"
+      ]
+    }
+  ]
+}

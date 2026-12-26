@@ -1,0 +1,59 @@
+name: BookUI
+version: '${version}'
+main: dev.bookui.BookUIPlugin
+api-version: '1.20'
+description: Interactive, animated books made with a visual editor.
+softdepend: [PlaceholderAPI]
+commands:
+  bookui:
+    description: Opens and manages the books.
+    usage: /bookui help
+    aliases: [bui]
+permissions:
+  bookui.*:
+    description: Everything.
+    default: false
+    children:
+      bookui.player: true
+      bookui.admin: true
+  bookui.player:
+    description: What every player may do.
+    default: true
+    children:
+      bookui.command.open: true
+      bookui.command.list: true
+      bookui.command.view: true
+      bookui.command.pack: true
+  bookui.admin:
+    description: Management commands, every book and every world.
+    default: op
+    children:
+      bookui.command.give: true
+      bookui.command.send: true
+      bookui.command.info: true
+      bookui.command.reload: true
+      bookui.update.notify: true
+      bookui.book.*: true
+      bookui.bypass.worlds: true
+  bookui.command.open:
+    description: /bookui and /bookui open. Also opening a book item.
+  bookui.command.list:
+    description: /bookui list
+  bookui.command.view:
+    description: /bookui view
+  bookui.command.pack:
+    description: /bookui pack
+  bookui.command.give:
+    description: /bookui give
+  bookui.command.send:
+    description: /bookui send
+  bookui.command.info:
+    description: /bookui info
+  bookui.command.reload:
+    description: /bookui reload
+  bookui.update.notify:
+    description: Hears about new versions of the plugin when joining.
+  bookui.book.*:
+    description: Read every book when books.per-book-permissions is on (bookui.book.<book> for one).
+  bookui.bypass.worlds:
+    description: Open books in the worlds of books.disabled-worlds.

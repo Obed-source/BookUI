@@ -1,0 +1,39 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "bookui:gui/spread.png",
+      "height": 113,
+      "ascent": 11,
+      "chars": ["\uE300\uE301\uE302\uE303", "\u0000\u0000\u0000\u0000"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:gui/spread.png",
+      "height": 113,
+      "ascent": -102,
+      "chars": ["\u0000\u0000\u0000\u0000", "\uE304\uE305\uE306\uE307"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:gui/arrow_right.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": ["\uE310"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:gui/arrow_left.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": ["\uE311"]
+    },
+    {
+      "type": "bitmap",
+      "file": "bookui:gui/plaque.png",
+      "height": 20,
+      "ascent": 13,
+      "chars": ["\uE320"]
+    }
+  ]
+}

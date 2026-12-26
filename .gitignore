@@ -1,0 +1,12 @@
+.gradle/
+build/
+out/
+dist/
+run/
+__pycache__/
+.vercel/
+.wrangler/
+.env*
+.idea/
+.vscode/
+*.iml

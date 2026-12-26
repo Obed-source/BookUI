@@ -1,0 +1,130 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "minecraft:painting/earth.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": ["\uE600"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:painting/fire.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": ["\uE601"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:painting/water.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": ["\uE602"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:painting/wind.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": ["\uE603"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:painting/sunset.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": ["\uE604"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:painting/sea.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": ["\uE605"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:painting/pool.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": ["\uE606"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:painting/courbet.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": ["\uE607"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/totem_of_undying.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": ["\uE608"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/enchanted_book.png",
+      "height": 32,
+      "ascent": 7,
+      "chars": ["\uE609"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/amethyst_shard.png",
+      "height": 16,
+      "ascent": 15,
+      "chars": ["\uE60A"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/nether_star.png",
+      "height": 16,
+      "ascent": 15,
+      "chars": ["\uE60B"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/blaze_rod.png",
+      "height": 16,
+      "ascent": 15,
+      "chars": ["\uE60C"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/heart_of_the_sea.png",
+      "height": 16,
+      "ascent": 15,
+      "chars": ["\uE60D"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/diamond_sword.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": ["\uE60E"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/bow.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": ["\uE60F"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/enchanted_book.png",
+      "height": 16,
+      "ascent": 7,
+      "chars": ["\uE610"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/container/villager/trade_arrow.png",
+      "height": 18,
+      "ascent": 7,
+      "chars": ["\uE611"]
+    }
+  ]
+}

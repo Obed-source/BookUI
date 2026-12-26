@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "bookui:font/allay_frames.png",
+      "height": 27,
+      "ascent": 7,
+      "chars": ["\uE100\uE101\uE102\uE103"]
+    }
+  ]
+}

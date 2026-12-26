@@ -1,0 +1,83 @@
+# Mensajes del plugin, en formato MiniMessage (https://docs.advntr.dev/minimessage/format.html).
+# Deja un mensaje vacío ("") para ocultarlo. El plugin rellena las palabras entre < > que no son colores.
+prefix: "<gold>BookUI</gold> <dark_gray>»</dark_gray> "
+
+error:
+  no-permission: "<prefix><red>No tienes permiso para hacer eso."
+  players-only: "<prefix><red>Eso solo lo pueden hacer los jugadores."
+  loading: "<prefix><yellow>Los libros se están cargando, un momento..."
+  load-failed: "<prefix><red>No se pudieron cargar los libros. Mira la consola y usa <white>/bookui reload</white>."
+  unknown-command: "<prefix><red>Ese comando no existe. Usa <white>/bookui help</white>."
+  usage: "<prefix><red>Uso: <white><usage></white>"
+  no-book: "<prefix><red>No hay ningún libro llamado <white><book></white>. Mira <white>/bookui list</white>."
+  no-page: "<prefix><red>Ese libro no tiene la página <white><page></white>."
+  no-player: "<prefix><red><white><player></white> no está conectado."
+  book-locked: "<prefix><red>Todavía no puedes leer este libro."
+  world: "<prefix><red>En este mundo no se pueden abrir libros."
+  no-dialog: "<prefix><red>La doble página necesita Paper 1.21.7 o más nuevo, y un jugador en 1.21.6 o más nuevo."
+  unknown-action: "<red>Este botón no hace nada: <action>"
+  inventory-full: "<prefix><red><player> no tiene sitio para el libro."
+
+help:
+  header: "<prefix><gray>Comandos"
+  line: " <yellow><usage></yellow> <dark_gray>-</dark_gray> <gray><what>"
+  open: "Abre un libro"
+  list: "Muestra los libros que puedes leer"
+  view: "Doble página con animaciones, o libro normal"
+  pack: "Te envía otra vez el paquete de texturas"
+  give: "Da un libro a un jugador"
+  send: "Abre un libro en la pantalla de un jugador"
+  info: "Estado del plugin"
+  reload: "Vuelve a cargar la configuración, los libros y el paquete"
+
+list:
+  header: "<prefix><gray>Libros <dark_gray>(<amount>)"
+  line: " <dark_gray>-</dark_gray> <yellow><title></yellow> <dark_gray>(<book>)"
+  hover: "<gray>Haz clic para abrirlo"
+  empty: "<prefix><gray>No hay libros para ti."
+
+view:
+  dialog: "<prefix><green>Tus libros se abren ahora a <white>doble página</white>."
+  book: "<prefix><green>Tus libros se abren ahora como <white>libro normal</white>."
+  auto: "<prefix><green>Tus libros se abren ahora como decida el servidor."
+
+give:
+  sender: "<prefix><green>Has dado <white><title></white> a <white><player></white>."
+  receiver: "<prefix><green>Has recibido el libro <white><title></white>."
+
+send:
+  sender: "<prefix><green><white><title></white> abierto para <white><player></white>."
+
+pack:
+  disabled: "<prefix><yellow>Este servidor no envía el paquete por sí solo."
+  prompt: "<gold>Los libros de este servidor necesitan este paquete de texturas."
+
+reload:
+  start: "<prefix><gray>Recargando. El servidor sigue funcionando..."
+  done: "<prefix><green>Recargado en <time> ms: <books> libros, <pages> páginas, <warnings> avisos."
+  failed: "<prefix><red>La recarga ha fallado. Mira la consola."
+  config: "<prefix><red>config.yml tiene un error y no se ha leído, siguen los ajustes anteriores: <white><error></white>"
+
+info:
+  version: "<prefix><white><version></white> <gray>en Minecraft <white><minecraft></white>"
+  books: " <gray>Libros: <white><books></white> (<pages> páginas)"
+  pack: " <gray>Paquete: <white><mode></white>, <file>, SHA-1 <white><sha1></white>"
+  view: " <gray>Doble página: <white><open></white> abiertos, <white><moving></white> animándose, <micros> µs por imagen fuera del hilo del servidor"
+  no-view: " <gray>Doble página: <red>no disponible</red> (necesita Paper 1.21.7 o más nuevo)"
+  placeholders: " <gray>PlaceholderAPI: <white><state></white>"
+  warning: " <yellow><text>"
+  "yes": "sí"
+  "no": "no"
+
+update:
+  available: "<prefix><green>Ya está la versión <white><new></white> (tienes la <current>). <aqua><page></aqua>"
+  installed: "<prefix><green>La versión <white><new></white> está descargada. Reinicia el servidor para instalarla."
+
+book:
+  close: "Cerrar"
+  close-hover: "Cerrar el libro"
+  search: "Buscar"
+  search-hover: "Buscar lo escrito"
+  search-label: "Buscar"
+  previous: "<gray>Página anterior"
+  next: "<gray>Página siguiente"

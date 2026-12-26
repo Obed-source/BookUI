@@ -1,0 +1,43 @@
+{
+  "title": {
+    "en": "BookUI Wiki",
+    "es": "Wiki de BookUI"
+  },
+  "source": "https://github.com/Obed-source/BookUI/blob/master/wiki",
+  "links": [
+    [
+      {
+        "en": "Download",
+        "es": "Descargar"
+      },
+      "https://github.com/Obed-source/BookUI/releases/latest"
+    ],
+    [
+      {
+        "en": "Editor",
+        "es": "Editor"
+      },
+      "https://github.com/Obed-source/BookUI-web"
+    ],
+    [
+      {
+        "en": "Source code",
+        "es": "Código fuente"
+      },
+      "https://github.com/Obed-source/BookUI"
+    ]
+  ],
+  "pages": [
+    "index",
+    "installation",
+    "commands",
+    "configuration",
+    "resource-pack",
+    "books",
+    "placeholders",
+    "languages",
+    "updates",
+    "developers",
+    "problems"
+  ]
+}

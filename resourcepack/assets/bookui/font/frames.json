@@ -1,0 +1,172 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/task_frame_obtained.png",
+      "height": 18,
+      "ascent": 7,
+      "chars": ["\uE000"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/task_frame_obtained.png",
+      "height": 26,
+      "ascent": 7,
+      "chars": ["\uE001"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/task_frame_obtained.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE002"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/task_frame_obtained.png",
+      "height": 52,
+      "ascent": 7,
+      "chars": ["\uE003"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/task_frame_unobtained.png",
+      "height": 18,
+      "ascent": 7,
+      "chars": ["\uE004"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/task_frame_unobtained.png",
+      "height": 26,
+      "ascent": 7,
+      "chars": ["\uE005"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/task_frame_unobtained.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE006"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/task_frame_unobtained.png",
+      "height": 52,
+      "ascent": 7,
+      "chars": ["\uE007"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/goal_frame_obtained.png",
+      "height": 18,
+      "ascent": 7,
+      "chars": ["\uE008"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/goal_frame_obtained.png",
+      "height": 26,
+      "ascent": 7,
+      "chars": ["\uE009"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/goal_frame_obtained.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE00A"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/goal_frame_obtained.png",
+      "height": 52,
+      "ascent": 7,
+      "chars": ["\uE00B"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/goal_frame_unobtained.png",
+      "height": 18,
+      "ascent": 7,
+      "chars": ["\uE00C"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/goal_frame_unobtained.png",
+      "height": 26,
+      "ascent": 7,
+      "chars": ["\uE00D"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/goal_frame_unobtained.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE00E"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/goal_frame_unobtained.png",
+      "height": 52,
+      "ascent": 7,
+      "chars": ["\uE00F"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/challenge_frame_obtained.png",
+      "height": 18,
+      "ascent": 7,
+      "chars": ["\uE010"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/challenge_frame_obtained.png",
+      "height": 26,
+      "ascent": 7,
+      "chars": ["\uE011"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/challenge_frame_obtained.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE012"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/challenge_frame_obtained.png",
+      "height": 52,
+      "ascent": 7,
+      "chars": ["\uE013"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/challenge_frame_unobtained.png",
+      "height": 18,
+      "ascent": 7,
+      "chars": ["\uE014"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/challenge_frame_unobtained.png",
+      "height": 26,
+      "ascent": 7,
+      "chars": ["\uE015"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/challenge_frame_unobtained.png",
+      "height": 36,
+      "ascent": 7,
+      "chars": ["\uE016"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/advancements/challenge_frame_unobtained.png",
+      "height": 52,
+      "ascent": 7,
+      "chars": ["\uE017"]
+    }
+  ]
+}

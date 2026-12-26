@@ -1,0 +1,137 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/hud/heart/full.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE500"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:gui/sprites/icon/checkmark.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE501"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/iron_sword.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE502"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/iron_boots.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE503"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/iron_chestplate.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE504"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/nether_star.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE505"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/map.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE506"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/bundle.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE507"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/ender_eye.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE508"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/trial_key.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE509"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/clock_00.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE50A"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/compass_16.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE50B"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/gold_ingot.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE50C"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/allay_spawn_egg.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE50D"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/piglin_spawn_egg.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE50E"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/warden_spawn_egg.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE50F"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/enderman_spawn_egg.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE510"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/breeze_spawn_egg.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE511"]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/creeper_spawn_egg.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": ["\uE512"]
+    }
+  ]
+}
