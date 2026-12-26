@@ -46,6 +46,7 @@ public interface BookUIApi {
 
     /**
      * Opens a book the way the player reads them (double page or normal book). Permissions are not checked.
+     * Where books.by-world of config.yml gives the player's world another book, that one opens.
      *
      * @param page 1 = the first one; 0 = where a book normally opens. The normal book of Minecraft always opens on page 1
      * @return false when there is no such book or another plugin cancelled the {@link BookOpenEvent}

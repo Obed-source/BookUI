@@ -18,9 +18,56 @@ El archivo es `plugins/BookUI/config.yml`. Aplica los cambios con `/bookui reloa
 | `books.default` | `server` | El libro de `/bookui` |
 | `books.force-type` | `auto` | `auto`: forzado por versión, dialog donde se soporta y libro escrito en el resto. `book`: libro escrito para todos. `player`: como `auto`, pero cada jugador puede cambiar con `/bookui view` |
 | `books.remember-page` | `false` | El libro se abre en la página donde lo dejó el jugador, hasta que se desconecta |
-| `books.per-book-permissions` | `false` | Cada libro necesita `bookui.book.<libro>` |
+| `books.by-world` | vacío | [Otro libro en algunos mundos](#libros-por-mundo) |
+| `books.permissions` | vacío | [Libros que necesitan un permiso](#permisos-por-libro) |
 | `books.disabled` | vacío | Libros que no se cargan |
 | `books.disabled-worlds` | vacío | Mundos donde no se pueden abrir libros |
+
+### Libros por mundo
+
+El mismo comando, objeto o botón de un menú abre un libro distinto en cada mundo. Aquí `/bookui open menu` abre `menu-survival` en `survival`:
+
+```yaml
+books:
+  by-world:
+    menu:
+      survival: menu-survival
+      "skyblock*": menu-skyblock
+```
+
+- Los libros que no aparecen son iguales en todos los mundos. En los mundos sin regla se abre el propio libro.
+- `*` equivale a cualquier texto, y el nombre va entre comillas. Un nombre exacto gana a un patrón, y el patrón más largo a los más cortos. Las mayúsculas no cuentan.
+- Se aplica a `/bookui`, `open`, `send`, el libro como objeto y la API. El objeto necesita `item.open-with-view: true` y conserva su nombre.
+- Hay un solo salto: el libro que se abre no se vuelve a buscar en la tabla.
+- Si el otro libro no existe, la consola avisa y se abre el de siempre. Si le falta la página pedida, se abre por la primera.
+- Una doble página abierta se cierra cuando el jugador pasa a un mundo que tiene otro libro para ella.
+
+Para cambiar solo una parte de un libro, usa `[if %player_world%=survival]` dentro de él.
+
+`books.disabled-worlds` es otra cosa: en esos mundos no se abre ningún libro.
+
+### Permisos por libro
+
+Todos los libros son libres salvo los que aparecen aquí:
+
+```yaml
+books:
+  permissions:
+    vip-guide: true                    # bookui.book.vip-guide
+    staff: myserver.staff              # tu propio nodo
+    ranks: "myserver.books.{book}"     # myserver.books.ranks
+```
+
+| Valor | Permiso |
+|---|---|
+| `true` | `bookui.book.<libro>` |
+| texto | Ese mismo. `{book}` se cambia por el nombre del libro |
+| `false` | Ninguno |
+
+- `"*"` vale para todos los libros que no aparecen: `"*": true` pide `bookui.book.<libro>` en cada uno.
+- `bookui.book.*` lee todos los libros, tengan el permiso que tengan. Los operadores lo tienen.
+- Con `by-world`, cuenta el permiso del libro que se abre al final.
+- `give`, `send` y la API no lo miran.
 
 ## El libro como objeto
 

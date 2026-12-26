@@ -18,9 +18,56 @@ The file is `plugins/BookUI/config.yml`. Apply your changes with `/bookui reload
 | `books.default` | `server` | The book of `/bookui` |
 | `books.force-type` | `auto` | `auto`: forced by version, dialog where it is supported and written book on the rest. `book`: written book for everybody. `player`: like `auto`, but players can switch with `/bookui view` |
 | `books.remember-page` | `false` | A book opens on the page where the player left it, until they disconnect |
-| `books.per-book-permissions` | `false` | Each book needs `bookui.book.<book>` |
+| `books.by-world` | empty | [Another book in some worlds](#books-by-world) |
+| `books.permissions` | empty | [Books that need a permission](#permissions-per-book) |
 | `books.disabled` | empty | Books that are not loaded |
 | `books.disabled-worlds` | empty | Worlds where books cannot be opened |
+
+### Books by world
+
+The same command, item or menu button opens a different book in each world. Here `/bookui open menu` opens `menu-survival` in `survival`:
+
+```yaml
+books:
+  by-world:
+    menu:
+      survival: menu-survival
+      "skyblock*": menu-skyblock
+```
+
+- Books without an entry are the same in every world. In worlds without a rule, the book itself opens.
+- `*` stands for any text, and the name goes in quotes. An exact name wins over a pattern, and the longest pattern over the shorter ones. Upper and lower case are the same.
+- It applies to `/bookui`, `open`, `send`, the book item and the API. The item needs `item.open-with-view: true` and keeps its own name.
+- There is a single jump: the book that opens is not looked up again.
+- If the other book does not exist, the console warns and the usual one opens. If it lacks the requested page, it opens on the first one.
+- A double page that is open closes when the player goes to a world with a different book for it.
+
+To change only a part of a book, use `[if %player_world%=survival]` inside it.
+
+`books.disabled-worlds` is another thing: no book opens in those worlds.
+
+### Permissions per book
+
+Every book is free to read unless it is listed here:
+
+```yaml
+books:
+  permissions:
+    vip-guide: true                    # bookui.book.vip-guide
+    staff: myserver.staff              # your own node
+    ranks: "myserver.books.{book}"     # myserver.books.ranks
+```
+
+| Value | Permission |
+|---|---|
+| `true` | `bookui.book.<book>` |
+| text | That one. `{book}` is replaced by the name of the book |
+| `false` | None |
+
+- `"*"` is for all the books that are not listed: `"*": true` asks for `bookui.book.<book>` in each one.
+- `bookui.book.*` reads every book, whatever its permission is. Operators have it.
+- With `by-world`, the permission is the one of the book that finally opens.
+- `give`, `send` and the API do not check it.
 
 ## The book as an item
 

@@ -22,6 +22,9 @@ books.give(player, "server");             // as an item
 books.close(player);
 ```
 
+`open` and `openPage` follow `books.by-world` of `config.yml`: in some worlds another book may open, and `BookOpenEvent` has the id of that one.
+Permissions are not checked.
+
 A book's id is its file name without the extension, in lower case. Books load in the background: before `BooksLoadedEvent`,
 `isReady()` is false, `books()` is empty and `open` returns false.
 

@@ -1,5 +1,6 @@
 package dev.bookui;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -7,16 +8,22 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** config.yml, read once and checked: every value is there and within its limits. Immutable. */
 public final class Settings {
     /** Raise it when an option changes its name or meaning, and add the step to {@link #migrate}. New options need nothing. */
-    static final int VERSION = 4;
+    static final int VERSION = 5;
 
     /** What a player asks for with /bookui view. */
     public enum View {AUTO, DIALOG, BOOK}
@@ -28,8 +35,12 @@ public final class Settings {
     public final boolean debug, updateCheck, autoUpdate;
     public final String defaultBook;
     public final ForceType forceType;
-    public final boolean rememberPage, perBookPermissions;
+    public final boolean rememberPage;
     public final Set<String> disabledBooks, disabledWorlds;
+    /** books.by-world: book -> world (or a pattern with *) -> the book that opens there instead. */
+    public final Map<String, Map<String, String>> byWorld;
+    /** books.permissions: book (or *) -> permission, "" = none is needed. */
+    private final Map<String, String> permissions;
     public final boolean itemOpensView, replaceOldCopies, itemGlow;
     public final List<String> firstJoinBooks, itemLore;
     public final boolean animations, adaptToPing;
@@ -54,7 +65,8 @@ public final class Settings {
         defaultBook = y.getString("books.default").trim().replaceFirst("(?i)\\.(bb|bookui|booklab)$", "");
         forceType = ForceType.valueOf(oneOf(y, "books.force-type", log, "auto", "book", "player").toUpperCase(Locale.ROOT));
         rememberPage = y.getBoolean("books.remember-page");
-        perBookPermissions = y.getBoolean("books.per-book-permissions");
+        byWorld = byWorld(y, log);
+        permissions = permissions(y);
         disabledBooks = names(y, "books.disabled");
         disabledWorlds = names(y, "books.disabled-worlds");
         itemOpensView = y.getBoolean("item.open-with-view");
@@ -123,6 +135,72 @@ public final class Settings {
         return out;
     }
 
+    /** Values of a section, whatever its depth: Bukkit splits a name with dots, such as the world "world.v2". */
+    private static Map<String, Object> leaves(ConfigurationSection s) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (s != null) for (String k : s.getKeys(true)) if (!s.isConfigurationSection(k)) out.put(k, s.get(k));
+        return out;
+    }
+
+    private static Map<String, Map<String, String>> byWorld(YamlConfiguration y, Logger log) {
+        Map<String, Map<String, String>> out = new TreeMap<>();
+        ConfigurationSection all = y.getConfigurationSection("books.by-world");
+        if (all == null) return out;
+        for (String book : all.getKeys(false)) {
+            if (!all.isConfigurationSection(book)) {
+                log.warning("[config] books.by-world." + book + " must be a list of 'world: book' lines. It is ignored");
+                continue;
+            }
+            Map<String, String> worlds = new LinkedHashMap<>();
+            leaves(all.getConfigurationSection(book)).forEach((world, to) -> {
+                if (to instanceof String || to instanceof Number) worlds.put(world.trim().toLowerCase(Locale.ROOT), bookId(String.valueOf(to)));
+                else log.warning("[config] books.by-world." + book + "." + world + " must be the name of a book. It is ignored");
+            });
+            out.put(bookId(book), worlds);
+        }
+        return out;
+    }
+
+    /** A value that is not understood closes the book with its usual permission: never leaves it open by mistake. */
+    private static Map<String, String> permissions(YamlConfiguration y) {
+        Map<String, String> out = new TreeMap<>();
+        leaves(y.getConfigurationSection("books.permissions")).forEach((book, v) -> {
+            String node = v instanceof String s ? s.trim() : String.valueOf(v);
+            if (node.equalsIgnoreCase("false")) node = "";
+            else if (!(v instanceof String) || node.isEmpty() || node.equalsIgnoreCase("true")) node = "bookui.book.{book}";
+            out.put(book.trim().equals("*") ? "*" : bookId(book), node);
+        });
+        return out;
+    }
+
+    private static String bookId(String name) {
+        return DynamicAssets.fileName(name.trim().replaceFirst("(?i)\\.(bb|bookui|booklab)$", ""));
+    }
+
+    /** Books named in books.permissions. */
+    Set<String> booksWithPermission() {
+        return permissions.keySet();
+    }
+
+    /** Permission needed to read a book, or null when anybody may. */
+    public String permission(String book) {
+        String node = permissions.getOrDefault(book, permissions.getOrDefault("*", ""));
+        return node.isEmpty() ? null : node.replace("{book}", book);
+    }
+
+    /** The book that books.by-world gives for this world, or the same one. An exact name wins, then the longest pattern. */
+    public String inWorld(String book, String world) {
+        Map<String, String> worlds = byWorld.get(book);
+        if (worlds == null) return book;
+        String w = world.toLowerCase(Locale.ROOT), best = null;
+        if (worlds.containsKey(w)) return worlds.get(w);
+        for (String p : worlds.keySet()) {
+            if (p.contains("*") && (best == null || p.length() > best.length())
+                    && w.matches(Arrays.stream(p.split("\\*", -1)).map(Pattern::quote).collect(Collectors.joining(".*")))) best = p;
+        }
+        return best == null ? book : worlds.get(best);
+    }
+
     /** config.yml could not be read: the message says where the mistake is. */
     public static final class Broken extends Exception {
         Broken(String message) {
@@ -178,6 +256,10 @@ public final class Settings {
         if (v == 3 && y.isSet("books.view")) {
             if (!y.isSet("books.force-type")) y.set("books.force-type", "book".equalsIgnoreCase(String.valueOf(y.get("books.view")).trim()) ? "book" : "auto");
             y.set("books.view", null);
+        }
+        if (v == 4 && y.isSet("books.per-book-permissions")) {
+            if (y.getBoolean("books.per-book-permissions") && !y.isSet("books.permissions")) y.set("books.permissions.*", true);
+            y.set("books.per-book-permissions", null);
         }
     }
 

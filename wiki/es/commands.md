@@ -29,7 +29,7 @@
 
 | Permiso | Para qué sirve |
 |---|---|
-| `bookui.book.<libro>` | Leer ese libro, cuando `books.per-book-permissions` está activado |
+| `bookui.book.<libro>` | Leer ese libro, cuando [`books.permissions`](configuration.md#permisos-por-libro) lo pide |
 | `bookui.book.*` | Leer todos los libros |
 | `bookui.bypass.worlds` | Abrir libros en los mundos de `books.disabled-worlds` |
 | `bookui.update.notify` | Enterarse de las [versiones nuevas](updates.md) |

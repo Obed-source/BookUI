@@ -5,7 +5,7 @@
 # ---------------------------------------------------------------------------------------------
 
 # Do not touch: tells the plugin which options this file already has.
-config-version: 4
+config-version: 5
 
 # Language of the messages and of the buttons of the books: any file of the "lang" folder (en, es...).
 # auto = each player sees the language of their own game, or English when there is no file for it.
@@ -32,8 +32,20 @@ books:
   force-type: auto
   # true = a book opens again on the page where the player left it (until they disconnect).
   remember-page: false
-  # true = to read a book the player needs bookui.book.<book> (or bookui.book.* for all of them).
-  per-book-permissions: false
+  # Another book in some worlds, for the same command, item or menu button. Books that are not here are the same everywhere.
+  # An exact world wins over a pattern with * (in quotes). In the worlds that are not here, the book itself opens.
+  # by-world:
+  #   menu:
+  #     survival: menu-survival
+  #     "skyblock*": menu-skyblock
+  by-world: {}
+  # Books that need a permission. The ones that are not here are for everybody.
+  # true = bookui.book.<book>, text = your own permission ({book} is the name of the book), false = none.
+  # "*" is for all the books that are not here. bookui.book.* reads every book.
+  # permissions:
+  #   vip-guide: true
+  #   staff: myserver.staff
+  permissions: {}
   # Books of the folder that must not be loaded, by name: [old-guide, draft]
   disabled: []
   # Worlds where books cannot be opened, except with bookui.bypass.worlds

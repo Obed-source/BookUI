@@ -29,7 +29,7 @@
 
 | Permission | What it is for |
 |---|---|
-| `bookui.book.<book>` | Reading that book, when `books.per-book-permissions` is on |
+| `bookui.book.<book>` | Reading that book, when [`books.permissions`](configuration.md#permissions-per-book) asks for it |
 | `bookui.book.*` | Reading every book |
 | `bookui.bypass.worlds` | Opening books in the worlds of `books.disabled-worlds` |
 | `bookui.update.notify` | Hearing about [new versions](updates.md) |

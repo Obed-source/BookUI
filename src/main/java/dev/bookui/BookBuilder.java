@@ -64,6 +64,8 @@ public final class BookBuilder {
     private final Map<String, Loaded> books = new TreeMap<>();
     /** The book each player opened last: the clicks of its pages act on it. */
     private final Map<UUID, String> current = new HashMap<>();
+    /** What was asked for when it was opened: books.by-world may have changed it for another book. */
+    private final Map<UUID, String> asked = new HashMap<>();
     private String defaultBook = "";
     private List<String> warnings = List.of();
     private PackBuilder usage = new PackBuilder();
@@ -188,6 +190,15 @@ public final class BookBuilder {
         String wanted = DynamicAssets.fileName(settings.defaultBook);
         defaultBook = books.containsKey(wanted) ? wanted : books.keySet().iterator().next();
         if (!defaultBook.equals(wanted)) plugin.getLogger().warning("[config] books.default: there is no book '" + settings.defaultBook + "'. Using '" + defaultBook + "'");
+        settings.byWorld.forEach((id, worlds) -> {
+            if (!books.containsKey(id)) plugin.getLogger().warning("[config] books.by-world: there is no book '" + id + "'");
+            worlds.forEach((world, to) -> {
+                if (!books.containsKey(to)) plugin.getLogger().warning("[config] books.by-world." + id + "." + world + ": there is no book '" + to + "'. '" + id + "' opens instead");
+            });
+        });
+        for (String id : settings.booksWithPermission()) {
+            if (!id.equals("*") && !books.containsKey(id)) plugin.getLogger().warning("[config] books.permissions: there is no book '" + id + "'");
+        }
     }
 
     private void read(String id, Path f, boolean plain) {
@@ -311,7 +322,8 @@ public final class BookBuilder {
     }
 
     public boolean hasPage(Player player, String id, String page) {
-        return books.get(id).script.page(page, inDialog(player)) != null;
+        boolean dialog = inDialog(player);
+        return books.get(route(player, id)).script.page(page, dialog) != null || books.get(id).script.page(page, dialog) != null;
     }
 
     private Loaded of(Player player) {
@@ -322,7 +334,20 @@ public final class BookBuilder {
     // ------------------------------------------------------------------ who may read
 
     public boolean canRead(org.bukkit.command.CommandSender who, String id) {
-        return !plugin.settings().perBookPermissions || who.hasPermission("bookui.book.*") || who.hasPermission("bookui.book." + id);
+        String node = plugin.settings().permission(who instanceof Player p ? route(p, id) : id);
+        return node == null || who.hasPermission("bookui.book.*") || who.hasPermission(node);
+    }
+
+    /** The book that opens when this player asks for id: another one in the worlds of books.by-world. */
+    private String route(Player player, String id) {
+        String to = plugin.settings().inWorld(id, player.getWorld().getName());
+        return books.containsKey(to) ? to : id;
+    }
+
+    /** The player is in another world: a book that is a different one there is closed. */
+    public void changedWorld(Player player) {
+        String open = reading(player), id = asked.get(player.getUniqueId());
+        if (open != null && id != null && books.containsKey(id) && !route(player, id).equals(open)) close(player);
     }
 
     /** Permission of the book and world, when the player opens it by themselves. Says why not. */
@@ -378,16 +403,24 @@ public final class BookBuilder {
     // ------------------------------------------------------------------ opening
 
     /**
-     * Opens a book the way the player reads them.
+     * Opens a book the way the player reads them: the one of their world, if it has its own.
      *
      * @param page index of the page (0 = the first), or -1: where a book normally opens
      */
     public boolean open(Player player, String id, int page) {
+        String to = route(player, id);
+        Loaded b = books.get(to);
+        if (!to.equals(id) && page >= (inDialog(player) ? b.dialog : b.book).defs().size()) page = 0;
+        return open(player, id, to, page);
+    }
+
+    private boolean open(Player player, String wanted, String id, int page) {
         Loaded b = books.get(id);
         if (page < 0) page = plugin.settings().rememberPage ? left.getOrDefault(player.getUniqueId(), Map.of()).getOrDefault(id, 0) : 0;
         var event = new dev.bookui.api.BookOpenEvent(player, id, page + 1);
         if (!event.callEvent()) return false;
         current.put(player.getUniqueId(), id);
+        asked.put(player.getUniqueId(), wanted);
         if (inDialog(player)) {
             dialogView.show(player, b.pages, event.getPage() - 1);
         } else player.openBook(written(player, b));
@@ -395,15 +428,18 @@ public final class BookBuilder {
     }
 
     /** Opens a page by its name; a hidden one, on its own. */
-    public boolean openPage(Player player, String id, String page) {
+    public boolean openPage(Player player, String wanted, String page) {
+        String id = route(player, wanted);
         Loaded b = books.get(id);
         boolean dialog = inDialog(player);
         BookScript.PageDef def = b.script.page(page, dialog);
-        if (def == null) return false;
+        // the book of this world lacks a page that the usual one has: its first page
+        if (def == null) return !id.equals(wanted) && books.get(wanted).script.page(page, dialog) != null && open(player, wanted, id, 0);
         int idx = (dialog ? b.dialog : b.book).defs().indexOf(def);
-        if (idx >= 0 && dialog) return open(player, id, idx);
+        if (idx >= 0 && dialog) return open(player, wanted, id, idx);
         if (!new dev.bookui.api.BookOpenEvent(player, id, idx + 1).callEvent()) return false;
         current.put(player.getUniqueId(), id);
+        asked.put(player.getUniqueId(), wanted);
         if (dialog) dialogView.forget(player);
         return showPage(player, page);
     }
@@ -480,6 +516,7 @@ public final class BookBuilder {
         searches.remove(id);
         left.remove(id);
         current.remove(id);
+        asked.remove(id);
         if (dialogView != null) dialogView.forget(player);
     }
 

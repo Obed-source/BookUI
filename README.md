@@ -62,7 +62,7 @@ Your own books: export them from the [editor](https://github.com/Obed-source/Boo
 | `bookui.player` | everybody | open, list, view, pack |
 | `bookui.admin` | operators | give, send, info, reload, update notices, every book, every world |
 | `bookui.*` | nobody | both |
-| `bookui.book.<book>` | operators (`bookui.book.*`) | Reading that book, when `books.per-book-permissions` is on |
+| `bookui.book.<book>` | operators (`bookui.book.*`) | Reading that book, when [`books.permissions`](#permissions-per-book) asks for it |
 | `bookui.bypass.worlds` | operators | Opening books in the worlds of `books.disabled-worlds` |
 
 `give` and `send` ignore the permissions of the book and the world: the one who runs them decides.
@@ -79,6 +79,37 @@ Every key is documented in `config.yml`. The file is versioned with `config-vers
 - A `config-version` newer than the plugin's is loaded read-only.
 
 `lang/*.yml` gets the same merge and backups.
+
+### Books by world
+
+A fixed menu item, NPC or command can open a different book in each world. With this, `/bookui open menu` opens `menu-survival` in `survival`:
+
+```yaml
+books:
+  by-world:
+    menu:
+      survival: menu-survival
+      "skyblock*": menu-skyblock
+```
+
+- Books without an entry are the same in every world. In worlds without a rule, `menu` itself opens.
+- An exact world name wins over a pattern with `*`, and the longest pattern over the shorter ones.
+- It applies to `/bookui`, `open`, `send`, the book item (`item.open-with-view: true`) and the API.
+
+### Permissions per book
+
+Every book is free to read unless it is listed here:
+
+```yaml
+books:
+  permissions:
+    vip-guide: true                    # bookui.book.vip-guide
+    staff: myserver.staff              # your own node
+    ranks: "myserver.books.{book}"     # myserver.books.ranks
+```
+
+- `"*": true` asks for a permission in all the books that are not listed, and `false` leaves one of them free.
+- With `by-world`, the permission is the one of the book that finally opens.
 
 ## Languages
 

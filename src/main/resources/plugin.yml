@@ -54,6 +54,6 @@ permissions:
   bookui.update.notify:
     description: Hears about new versions of the plugin when joining.
   bookui.book.*:
-    description: Read every book when books.per-book-permissions is on (bookui.book.<book> for one).
+    description: Read every book, also the ones with a permission in books.permissions.
   bookui.bypass.worlds:
     description: Open books in the worlds of books.disabled-worlds.
