@@ -119,7 +119,9 @@ jobs:
           path: out
       - name: Release
         if: env.KIND == 'release'
-        run: gh release create "$TAG" out/* --target "$SHA" --title "BookUI $VERSION" --generate-notes --latest
+        run: |
+          cp "out/BookUI-$VERSION.jar" out/BookUI.jar        # fixed name: releases/latest/download/BookUI.jar is always the newest one
+          gh release create "$TAG" out/* --target "$SHA" --title "BookUI $VERSION" --generate-notes --latest
       - name: Snapshot
         if: env.KIND == 'snapshot'
         run: |
