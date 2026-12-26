@@ -68,6 +68,15 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
 
+      # The checks draw the sample books, and those need the textures of the game. The plugin itself does not have them.
+      - name: Minecraft client from Mojang, only for the checks
+        run: |
+          mkdir -p build/cache
+          entry=$(curl -fsS https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.latest.release as $v | .versions[] | select(.id == $v) | .url')
+          read -r url sha <<< "$(curl -fsS "$entry" | jq -r '.downloads.client | "\(.url) \(.sha1)"')"
+          curl -fsS "$url" -o build/cache/client-latest.jar
+          echo "$sha  build/cache/client-latest.jar" | sha1sum -c
+
       - name: Build and check
         env:
           VERSION: ${{ steps.version.outputs.version }}
