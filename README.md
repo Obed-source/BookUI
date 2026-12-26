@@ -160,7 +160,7 @@ Build it with Java 21: `./gradlew build` leaves the plugin and `BookUI-API-<vers
 
 ## Wiki
 
-- Website: coming soon
+- Website: [bookui-wiki.obed-source.workers.dev](https://bookui-wiki.obed-source.workers.dev)
 - In this repository: [English](wiki/en/index.md) · [Español](wiki/es/index.md)
 
 ---
