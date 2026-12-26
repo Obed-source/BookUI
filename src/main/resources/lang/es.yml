@@ -37,6 +37,7 @@ list:
   empty: "<prefix><gray>No hay libros para ti."
 
 view:
+  forced: "<prefix><yellow>Este servidor decide cómo se abren sus libros."
   dialog: "<prefix><green>Tus libros se abren ahora a <white>doble página</white>."
   book: "<prefix><green>Tus libros se abren ahora como <white>libro normal</white>."
   auto: "<prefix><green>Tus libros se abren ahora como decida el servidor."

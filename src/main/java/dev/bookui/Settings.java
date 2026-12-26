@@ -16,14 +16,18 @@ import java.util.logging.Logger;
 /** config.yml, read once and checked: every value is there and within its limits. Immutable. */
 public final class Settings {
     /** Raise it when an option changes its name or meaning, and add the step to {@link #migrate}. New options need nothing. */
-    static final int VERSION = 3;
+    static final int VERSION = 4;
 
+    /** What a player asks for with /bookui view. */
     public enum View {AUTO, DIALOG, BOOK}
+
+    /** Who decides between the dialog and the written book: the versions of server and player, always the book, or the player. */
+    public enum ForceType {AUTO, BOOK, PLAYER}
 
     public final String language;
     public final boolean debug, updateCheck, autoUpdate;
     public final String defaultBook;
-    public final View view;
+    public final ForceType forceType;
     public final boolean rememberPage, perBookPermissions;
     public final Set<String> disabledBooks, disabledWorlds;
     public final boolean itemOpensView, replaceOldCopies, itemGlow;
@@ -48,7 +52,7 @@ public final class Settings {
         updateCheck = y.getBoolean("updates.check");
         autoUpdate = y.getBoolean("updates.auto-update");
         defaultBook = y.getString("books.default").trim().replaceFirst("(?i)\\.(bb|bookui|booklab)$", "");
-        view = View.valueOf(oneOf(y, "books.view", log, "auto", "dialog", "book").toUpperCase(Locale.ROOT));
+        forceType = ForceType.valueOf(oneOf(y, "books.force-type", log, "auto", "book", "player").toUpperCase(Locale.ROOT));
         rememberPage = y.getBoolean("books.remember-page");
         perBookPermissions = y.getBoolean("books.per-book-permissions");
         disabledBooks = names(y, "books.disabled");
@@ -170,6 +174,10 @@ public final class Settings {
             String t = y.getString("resource-pack.theme").trim().toLowerCase(Locale.ROOT);
             if (t.equals("medieval")) y.set("resource-pack.theme", "template-1");
             if (t.equals("vanilla")) y.set("resource-pack.theme", "template-2");
+        }
+        if (v == 3 && y.isSet("books.view")) {
+            if (!y.isSet("books.force-type")) y.set("books.force-type", "book".equalsIgnoreCase(String.valueOf(y.get("books.view")).trim()) ? "book" : "auto");
+            y.set("books.view", null);
         }
     }
 

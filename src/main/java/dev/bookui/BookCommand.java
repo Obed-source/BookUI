@@ -37,6 +37,15 @@ public final class BookCommand implements TabExecutor {
         this.plugin = plugin;
     }
 
+    /** /bookui view does nothing while the server forces the type of book. */
+    private boolean choosesView() {
+        return plugin.settings().forceType == Settings.ForceType.PLAYER;
+    }
+
+    private boolean offered(CommandSender s, String sub) {
+        return may(s, sub) && (!sub.equals("view") || choosesView());
+    }
+
     private static boolean may(CommandSender s, String sub) {
         return s.hasPermission("bookui.command." + sub);
     }
@@ -51,7 +60,7 @@ public final class BookCommand implements TabExecutor {
         String sub = args.length == 0 ? "open" : args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("help")) {
             lang.send(s, "help.header");
-            SUBS.keySet().stream().filter(k -> may(s, k)).forEach(k -> lang.send(s, "help.line", "usage", usage(label, k), "what", lang.plain(lang.of(s), "help." + k)));
+            SUBS.keySet().stream().filter(k -> offered(s, k)).forEach(k -> lang.send(s, "help.line", "usage", usage(label, k), "what", lang.plain(lang.of(s), "help." + k)));
             return true;
         }
         if (!SUBS.containsKey(sub)) {
@@ -85,7 +94,8 @@ public final class BookCommand implements TabExecutor {
                     case "auto" -> Settings.View.AUTO;
                     default -> null;
                 };
-                if (v == null) lang.send(s, "error.usage", "usage", usage(label, sub));
+                if (!choosesView()) lang.send(s, "view.forced");
+                else if (v == null) lang.send(s, "error.usage", "usage", usage(label, sub));
                 else if (v == Settings.View.DIALOG && !books.canDialog(self)) lang.send(s, "error.no-dialog");
                 else {
                     books.prefer(self, v);
@@ -191,7 +201,7 @@ public final class BookCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            List<String> all = new ArrayList<>(SUBS.keySet().stream().filter(k -> may(s, k)).toList());
+            List<String> all = new ArrayList<>(SUBS.keySet().stream().filter(k -> offered(s, k)).toList());
             all.add("help");
             return start(all, args[0]);
         }

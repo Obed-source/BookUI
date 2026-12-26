@@ -8,7 +8,7 @@
 | `/bookui help` | none | Commands you can use |
 | `/bookui open [book] [page]` | `bookui.command.open` | Opens a book. The page is a number or its name |
 | `/bookui list` | `bookui.command.list` | Books you can read |
-| `/bookui view <dialog\|book\|auto>` | `bookui.command.view` | Double page or normal book |
+| `/bookui view <dialog\|book\|auto>` | `bookui.command.view` | Switches between dialog and written book. Only with `books.force-type: player` |
 | `/bookui pack` | `bookui.command.pack` | Sends you the resource pack again |
 | `/bookui give <player> <book>` | `bookui.command.give` | Gives the book as an item |
 | `/bookui send <player> <book> [page]` | `bookui.command.send` | Opens a book on a player's screen |

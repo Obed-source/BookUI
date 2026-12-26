@@ -1,14 +1,36 @@
 # BookUI: interactive books for Paper
 
+[![Release](https://img.shields.io/github/v/release/Obed-source/BookUI?label=release&color=brightgreen)](https://github.com/Obed-source/BookUI/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Obed-source/BookUI/total?color=brightgreen)](https://github.com/Obed-source/BookUI/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/Obed-source/BookUI/build.yml?branch=master)](https://github.com/Obed-source/BookUI/actions)
+[![Java](https://img.shields.io/badge/Java-21%2B-007ec6)](https://adoptium.net/temurin/releases/?version=21)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.20.6%2B-97ca00)](https://papermc.io/downloads/paper)
+[![Paper](https://img.shields.io/badge/server-Paper-007ec6)](https://papermc.io/downloads/paper)
+[![PlaceholderAPI](https://img.shields.io/badge/PlaceholderAPI-optional-97ca00)](https://www.spigotmc.org/resources/placeholderapi.6245/)
+
 Books with pictures, animations, buttons, tables and inventories for Minecraft servers. They are made with a [visual editor](https://github.com/Obed-source/BookUI-web), without mods: players only need the resource pack that the plugin creates by itself.
 
 ![Tooltips with pictures](wiki/images/hovers.gif)
 
-- **Server:** Paper 1.20.6 or newer, Java 21. The double page view with animations needs Paper 1.21.7 or newer and players on 1.21.6 or newer. Everybody else gets the normal Minecraft book.
-- **Three sample books**, in English: `server` (welcome guide), `classes` (RPG classes) and `technomagic` (custom content).
+- **Three sample books**: `server` (welcome guide), `classes` (RPG classes) and `technomagic` (custom content).
 - **Four book designs**, languages, placeholders and an API for other plugins.
 
 **[Download](https://github.com/Obed-source/BookUI/releases/latest)** · **[Wiki in English](wiki/en/index.md)** · **[Wiki en español](wiki/es/index.md)** · **[Editor](https://github.com/Obed-source/BookUI-web)**
+
+## Compatibility
+
+BookUI has two renderers, and by default the versions of the server and the client decide which one is used:
+
+| Server | Client | Renderer |
+|---|---|---|
+| Paper 1.21.7+ | 1.21.6+ | **Dialog**: double page, animations, live placeholders |
+| Paper 1.21.7+ | older | **Written book**: single page, static |
+| Paper 1.20.6 to 1.21.6 | any | **Written book** |
+
+- Dialogs do not exist before Minecraft 1.21.6, and Paper has the API for them since 1.21.7.
+- 1.20.6 is the API that the plugin is compiled against, and it runs on Java 21. Older servers are not supported.
+
+`books.force-type` in `config.yml` changes the rule: `auto` (the table above), `book` (written book for everybody) or `player` (each player can switch with `/bookui view`).
 
 ## Installation
 
@@ -28,7 +50,7 @@ Your own books: export them from the [editor](https://github.com/Obed-source/Boo
 | `/bookui help` | none | Commands the player can use |
 | `/bookui open [book] [page]` | `bookui.command.open` | Opens a book. The page is a number or its name |
 | `/bookui list` | `bookui.command.list` | Books the player can read |
-| `/bookui view <dialog\|book\|auto>` | `bookui.command.view` | Double page or normal book |
+| `/bookui view <dialog\|book\|auto>` | `bookui.command.view` | Switches renderer. Only with `force-type: player` |
 | `/bookui pack` | `bookui.command.pack` | Sends the resource pack again |
 | `/bookui give <player> <book>` | `bookui.command.give` | Gives the book as an item |
 | `/bookui send <player> <book> [page]` | `bookui.command.send` | Opens a book on a player's screen |
@@ -47,15 +69,16 @@ Your own books: export them from the [editor](https://github.com/Obed-source/Boo
 
 ## Configuration
 
-Every option is explained in `config.yml`. Updates look after the file by themselves:
+Every key is documented in `config.yml`. The file is versioned with `config-version` and migrated on load:
 
-- New options are added with their comments. Your values, and the keys the plugin does not know, stay.
-- The previous file goes to `backups/` (the last 10 are kept).
-- A value of the wrong kind or out of range is replaced by a safe one, with a warning in the console.
-- A file with a YAML mistake is never touched: the console says the line, and the previous settings stay (the default ones at start).
-- A file from a newer version of the plugin is read, but not changed.
+- Missing keys are merged from the bundled defaults, comments included. Existing values and unknown keys are preserved.
+- Renamed or changed keys go through one migration step per `config-version`.
+- Before writing, the current file is copied to `backups/config-<timestamp>.yml` (last 10 kept). The write goes to a temporary file that then replaces the original.
+- Type mismatches fall back to the default and out-of-range numbers are clamped. Both log a `WARN`.
+- On a YAML syntax error the file is left untouched and the parser error is logged. `/bookui reload` keeps the active settings, and a startup uses the defaults.
+- A `config-version` newer than the plugin's is loaded read-only.
 
-`config-version` belongs to the plugin: do not edit it.
+`lang/*.yml` gets the same merge and backups.
 
 ## Languages
 
@@ -104,20 +127,10 @@ The files of [docs/ai](docs/ai) teach the language of the books to any AI. Attac
 Build it with Java 21: `./gradlew build` leaves the plugin and `BookUI-API-<version>.jar` in `build/libs/`.
 `./gradlew layoutCheck "-Pbook=<file.bookui>"` checks that a book fits its pages. `./gradlew filmCheck` checks the animations.
 
-| Push to | GitHub Actions |
-|---|---|
-| `master` | Publishes a release. The version is the one of `gradle.properties` or, when that one is out, the next patch number |
-| another branch | Publishes a snapshot (pre-release), replaced on each push |
-| a pull request to `master` | Builds and checks it. It is released when merged |
+## Wiki
 
-Changes that only touch the documentation publish nothing.
-
-## The wiki as a website
-
-`wiki/` is a static site in English and Spanish. `python wiki/wiki.py` writes it in `wiki/dist/`.
-
-- **Vercel:** import this repository with `wiki` as the root directory. `vercel.json` has the rest.
-- **Cloudflare Pages:** root directory `wiki`, build command `python3 wiki.py`, output directory `dist`.
+- Website: coming soon
+- In this repository: [English](wiki/en/index.md) · [Español](wiki/es/index.md)
 
 ---
 

@@ -42,7 +42,7 @@ public final class BookBuilder {
     private final Map<String, ClickEvent> callbacks = new HashMap<>();
     /** Reverse map, so the Dialog view can wrap a callback (to learn which page slot it was clicked from). */
     private final Map<ClickEvent, Consumer<Player>> callbackActions = new HashMap<>();
-    /** /bookui view: what each player chose, over books.view. */
+    /** /bookui view: what each player chose. Only with books.force-type: player. */
     private final Map<UUID, Settings.View> views = new HashMap<>();
     /** Page index each player left each book at (books.remember-page). */
     private final Map<UUID, Map<String, Integer>> left = new HashMap<>();
@@ -452,9 +452,12 @@ public final class BookBuilder {
     }
 
     private boolean inDialog(Player player) {
-        Settings.View v = views.getOrDefault(player.getUniqueId(), Settings.View.AUTO);
-        if (v == Settings.View.AUTO) v = plugin.settings().view;
-        return v != Settings.View.BOOK && canDialog(player);
+        boolean book = switch (plugin.settings().forceType) {
+            case AUTO -> false;
+            case BOOK -> true;
+            case PLAYER -> views.get(player.getUniqueId()) == Settings.View.BOOK;
+        };
+        return !book && canDialog(player);
     }
 
     public void prefer(Player player, Settings.View view) {

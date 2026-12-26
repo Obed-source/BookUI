@@ -16,7 +16,7 @@ El archivo es `plugins/BookUI/config.yml`. Aplica los cambios con `/bookui reloa
 | Opción | Por defecto | Qué hace |
 |---|---|---|
 | `books.default` | `server` | El libro de `/bookui` |
-| `books.view` | `auto` | `auto`: doble página cuando se puede. `book`: siempre el libro normal |
+| `books.force-type` | `auto` | `auto`: forzado por versión, dialog donde se soporta y libro escrito en el resto. `book`: libro escrito para todos. `player`: como `auto`, pero cada jugador puede cambiar con `/bookui view` |
 | `books.remember-page` | `false` | El libro se abre en la página donde lo dejó el jugador, hasta que se desconecta |
 | `books.per-book-permissions` | `false` | Cada libro necesita `bookui.book.<libro>` |
 | `books.disabled` | vacío | Libros que no se cargan |
@@ -56,11 +56,11 @@ El archivo es `plugins/BookUI/config.yml`. Aplica los cambios con `/bookui reloa
 
 Las opciones de `resource-pack` tienen [su propia página](resource-pack.md).
 
-## Cuando se actualiza el plugin
+## Versionado y migración
 
-- Las opciones nuevas se añaden a tu archivo, con sus comentarios. Se conservan tus valores y las claves que el plugin no conoce.
-- El archivo anterior va a `backups/`.
-- Un valor de otro tipo, o fuera de rango, se sustituye por uno seguro, con un aviso en la consola.
-- Un archivo con un error de YAML no se toca nunca. La consola indica la línea y se conserva la configuración anterior.
-
-`config-version` es del plugin: no lo edites.
+- `config-version` identifica el formato del archivo. Las claves renombradas o modificadas pasan por un paso de migración por versión. No la edites.
+- Las claves que faltan se toman de los valores por defecto del jar, con sus comentarios. Se conservan los valores existentes y las claves desconocidas.
+- El archivo actual se copia a `backups/config-<fecha>.yml` antes de escribir. Se guardan los 10 últimos.
+- Un tipo incorrecto usa el valor por defecto y un número fuera de rango se ajusta al límite. Ambos registran un `WARN`.
+- Con un error de sintaxis YAML el archivo no se toca y se registra el error del parser. `/bookui reload` conserva la configuración activa, y un arranque usa los valores por defecto.
+- Una `config-version` más nueva que la del plugin se carga en modo de solo lectura.

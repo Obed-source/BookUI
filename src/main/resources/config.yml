@@ -5,7 +5,7 @@
 # ---------------------------------------------------------------------------------------------
 
 # Do not touch: tells the plugin which options this file already has.
-config-version: 3
+config-version: 4
 
 # Language of the messages and of the buttons of the books: any file of the "lang" folder (en, es...).
 # auto = each player sees the language of their own game, or English when there is no file for it.
@@ -25,10 +25,11 @@ updates:
 books:
   # Book opened by /bookui. The plugin loads every .bookui and .bb file of the "books" folder.
   default: server
-  # auto   = double page with animations when the server and the player allow it, else the normal book
-  # dialog = the same as auto
-  # book   = always the normal Minecraft book (one page, no animations)
-  view: auto
+  # Which book is opened:
+  # auto   = forced by version: dialog (double page, animations) on Paper 1.21.7+ with a 1.21.6+ client, written book on the rest
+  # book   = written book for everybody
+  # player = like auto, but each player can change it with /bookui view
+  force-type: auto
   # true = a book opens again on the page where the player left it (until they disconnect).
   remember-page: false
   # true = to read a book the player needs bookui.book.<book> (or bookui.book.* for all of them).
